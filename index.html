@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>よりみち自作ゲーム部</title>
+<meta name="description" content="つくったゲームを置いています。インストールなしで、ブラウザですぐ遊べます。「シクロクロス・レース」と「まちかど宅配便」を公開中。">
+<link rel="canonical" href="https://yorimichi-game.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="よりみち自作ゲーム部">
+<meta property="og:title" content="よりみち自作ゲーム部">
+<meta property="og:description" content="つくったゲームを置いています。インストールなしで、ブラウザですぐ遊べます。「シクロクロス・レース」と「まちかど宅配便」を公開中。">
+<meta property="og:url" content="https://yorimichi-game.github.io/">
+<meta property="og:image" content="https://yorimichi-game.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@500;700;800&family=Yusei+Magic&display=swap" rel="stylesheet">
+<!-- ゲームのロゴ用。使う文字だけを読みこむので軽い -->
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&text=%E3%83%9B%E3%82%B7%E3%82%A6%E3%83%9E%E3%83%AC&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&text=%E3%82%B7%E3%83%AB%E3%83%B4%E3%82%A1%E3%83%B3%E3%83%8C%E5%B3%B0&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=RocknRoll+One&text=%E3%81%BE%E3%81%A1%E3%81%8B%E3%81%A9%E5%AE%85%E9%85%8D%E4%BE%BF&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%82%B7%E3%82%AF%E3%83%AD%E3%82%B9%E3%83%BB%E3%83%AC%E3%83%BC%E3%83%AB%E3%83%97%E3%82%BF%E3%82%B8%E3%82%AA&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&text=%E6%B7%B1%E6%B7%B5%E3%83%8E%E4%B8%83%E6%97%A5%E9%96%93&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --enji:#8c1a3a; --enji-deep:#6d102b; --white:#fff; --cloth:#fbfbf8; --marker:#17151a; --sign:#ffd21f;
+  --bg:light-dark(#fff,#22070f); --ink:light-dark(#20151a,#fbeef1); --sub:light-dark(#66565c,#cfabb5);
+  --stripe:light-dark(#8c1a3a,#fff); --pen:light-dark(#d8271c,#ff6d5e); --line:light-dark(#dccdd2,#5b2a37);
+  --side:296px;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.65 "M PLUS 1","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* ジャージ（左の面）。白い2本線がページの下まで通る */
+.jersey{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--enji);color:var(--white);padding:34px 50px 24px 26px;display:flex;flex-direction:column;gap:22px;overflow-y:auto;scrollbar-width:none}
+.jersey::after{content:"";position:fixed;top:0;bottom:0;left:calc(var(--side) - 32px);width:22px;background:linear-gradient(90deg,#fff 0 8px,transparent 8px 14px,#fff 14px 22px);pointer-events:none}
+.jersey :focus-visible{outline-color:#fff}
+
+/* ゼッケン */
+.zekken{position:relative;background:var(--cloth);color:var(--marker);font-family:"Yusei Magic","M PLUS 1",sans-serif;font-weight:400;text-align:center;padding:17px 10px 15px;line-height:1.2;transform:rotate(-1.2deg);box-shadow:0 2px 0 var(--enji-deep)}
+.zekken::before{content:"";position:absolute;inset:4px;border:2px dashed #b0455f;pointer-events:none}
+.zekken small{display:block;font-size:22px;letter-spacing:.34em;margin-right:-.34em}
+.zekken b{display:block;font-weight:400;font-size:33px;letter-spacing:-.02em;white-space:nowrap}
+.intro{font-size:14px;line-height:1.75}
+.intro span{display:inline-block}
+.index h2{font:400 18px/1.3 "Yusei Magic","M PLUS 1",sans-serif;padding-bottom:7px}
+.index ul+h2{margin-top:24px}
+.index ul{list-style:none;border-top:1px solid #ffffff59}
+.index a{display:flex;align-items:center;min-height:44px;border-bottom:1px solid #ffffff59;font-weight:700;font-size:15px;line-height:1.35;padding:4px 0}
+.index a:hover{background:#fff;color:var(--enji);box-shadow:-10px 0 #fff,10px 0 #fff}
+
+.tube{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:14px;line-height:1.4}
+.tube svg{width:32px;flex:none}
+.tube:hover{text-decoration:underline;text-underline-offset:4px}
+
+main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
+
+/* 並べ替え。選んでいるものにはジャージと同じ2本線を引く */
+.sort{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:12px}
+.sort button{min-height:44px;padding:8px 0 0;font-weight:700;font-size:15px;color:var(--sub);white-space:nowrap}
+.sort button::after{content:"";display:block;height:8px;margin-top:4px;background:linear-gradient(var(--stripe) 0 3px,transparent 3px 5px,var(--stripe) 5px 8px);opacity:0}
+.sort button:hover{color:var(--ink)}
+.sort button[aria-pressed=true]{color:var(--ink)}
+.sort button[aria-pressed=true]::after{opacity:1}
+.hint{margin:-2px 0 14px;font-size:14px;color:var(--sub)}
+.hint:empty{display:none}
+
+/* 作品 */
+.works{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 22px}
+.work{scroll-margin-top:20px}
+.pic{position:relative;aspect-ratio:16/9;overflow:hidden;container-type:inline-size;background:#111}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
+.work h2{font-weight:800;font-size:19px;line-height:1.35;margin-top:11px}
+.work p{text-wrap:pretty;word-break:auto-phrase}
+.soon p{margin-top:4px;color:var(--sub)}
+
+/* COMING SOON：ゼッケンと同じ布のタグ */
+.tag{position:absolute;left:0;bottom:0;background:var(--cloth);color:var(--marker);font:400 16px/1 "Yusei Magic","M PLUS 1",sans-serif;padding:11px 14px 10px}
+.tag::before{content:"";position:absolute;inset:3px;border:1.5px dashed #b0455f}
+
+/* 画面のスライド */
+.track{display:flex;height:100%;transition:transform .55s cubic-bezier(.3,.7,.2,1);touch-action:pan-y;cursor:grab}
+.track.still{transition:none}
+.slide{position:relative;flex:0 0 100%;overflow:hidden}
+.pic>.slide{height:100%}
+.arrow{position:absolute;top:0;bottom:0;width:clamp(48px,9cqw,92px);display:grid;place-items:center}
+.arrow.prev{left:0}.arrow.next{right:0}
+.arrow svg{width:clamp(26px,4.200cqw,42px);height:auto;overflow:visible;fill:#fff;stroke:#17151a;stroke-width:5;stroke-linejoin:round;paint-order:stroke;transition:transform .15s}
+.arrow.prev svg{transform:scaleX(-1)}
+.arrow.next:hover svg{transform:translateX(4px)}
+.arrow.prev:hover svg{transform:translateX(-4px) scaleX(-1)}
+.arrow:hover svg{fill:var(--sign)}
+.arrow:focus-visible{outline-offset:-5px;outline-color:#fff}
+.dots{position:absolute;left:0;right:0;bottom:clamp(6px,1.500cqw,14px);display:flex;justify-content:center;gap:7px;pointer-events:none}
+.dots i{width:9px;height:9px;border-radius:50%;background:#ffffffb0;box-shadow:0 0 0 2px #17151acc}
+.dots i.on{background:var(--sign);width:24px;border-radius:5px}
+
+/* 公開中のゲーム */
+.live{container-type:inline-size}
+.live.top{grid-column:1/-1}
+.info{display:grid;gap:14px}
+.live h2{font-size:22px;margin-top:14px}
+.lead{font-weight:700;margin-top:3px}
+.meta{font-size:13px;color:var(--sub);margin-top:4px;display:flex;flex-wrap:wrap;gap:0 14px}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.more summary::-webkit-details-marker{display:none}
+.top .more summary{display:none}
+.more div{display:grid;gap:14px}
+.more dd{word-break:auto-phrase}
+.more dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.more dt{font-weight:700}
+@container (min-width:640px){
+  .live h2{font-size:32px;margin-top:18px}
+  .lead{font-size:17px}
+  .info{grid-template-columns:minmax(0,1fr) auto;gap:14px 34px}
+  .act{flex-direction:column;align-items:flex-end;grid-row:1/3;grid-column:2;margin-top:20px;gap:14px}
+  .more{grid-column:1}
+}
+
+/* 遊ぶ：寄り道をさそう矢印の看板 */
+.go{position:relative;isolation:isolate;display:inline-grid;place-items:center;min-height:66px;padding:0 58px 4px 36px;font:400 31px/1 "Yusei Magic","M PLUS 1",sans-serif;letter-spacing:.06em;color:var(--marker);transform:rotate(-2deg);transition:transform .16s}
+.go::before,.go::after{content:"";position:absolute;z-index:-1;clip-path:polygon(0 0,calc(100% - 36px) 0,100% 50%,calc(100% - 36px) 100%,0 100%)}
+.go::before{inset:0;background:var(--marker)}
+.go::after{inset:3px 5px 9px 3px;background:linear-gradient(90deg,transparent 9px,var(--enji) 9px 13px,transparent 13px 17px,var(--enji) 17px 21px,transparent 21px),var(--sign);transition:inset .1s}
+.go:hover{transform:rotate(-2deg) translateX(7px)}
+.go:active{transform:rotate(-2deg) translate(7px,4px)}
+.go:active::after{inset:3px 5px 5px 3px}
+
+/* いいね：赤ペンのはなまる */
+.like{display:flex;align-items:center;gap:9px;min-height:60px;font-weight:700;padding-right:4px}
+.like svg{width:58px;height:58px;overflow:visible;flex:none}
+.like path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.like .guide{stroke:var(--sub);stroke-width:1.6;stroke-dasharray:.5 4;opacity:.85}
+.like .ink{stroke:var(--pen);stroke-width:3.6;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.like:hover .guide{stroke:var(--pen);opacity:1}
+.like[aria-pressed=true] .guide{opacity:0}
+.like[aria-pressed=true] .ink{stroke-dashoffset:0;opacity:1}
+.like.draw .ink{animation:draw .9s cubic-bezier(.4,.1,.3,1)}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.like b{font-weight:800;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;margin-left:3px}
+.like[aria-pressed=true] b{color:var(--pen)}
+.say{font-size:13px;color:var(--pen);flex-basis:100%;text-align:inherit}
+.say:empty{display:none}
+
+/* ロゴ：それぞれのゲームの題字に合わせる */
+.logo{position:absolute;font-weight:400;line-height:1.05;white-space:nowrap;paint-order:stroke fill;pointer-events:none}
+.logo span{display:inline}
+.machikado .logo{left:9cqw;bottom:6cqw;font:400 8.500cqw/1.08 "RocknRoll One",sans-serif;color:#ffcf26;-webkit-text-stroke:2cqw #2a2420}
+.machikado .logo span{display:block}
+.hoshi .logo{left:4cqw;top:3.400cqw;font:400 12.400cqw/1 "Mochiy Pop One",sans-serif;color:#fff;-webkit-text-stroke:2.300cqw #23263f;filter:drop-shadow(0 .9cqw 0 #23263f);transform:rotate(-3deg)}
+.hoshi .logo span{color:#ffd23f}
+.mount .logo{left:6cqw;top:6cqw;font:700 9.600cqw/1.1 "Zen Old Mincho","Yu Mincho",serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 4cqw #1b3f73}
+.cyclocross .logo{left:0;right:0;text-align:center;top:2.500cqw;font:400 8.600cqw/1 "Dela Gothic One",sans-serif;letter-spacing:-.04em;color:#d92c1c;-webkit-text-stroke:1.700cqw #fff}
+.looper .logo{right:3.500cqw;bottom:5cqw;font:400 7cqw/1 "Dela Gothic One",sans-serif;letter-spacing:-.04em;color:#ffd34d;-webkit-text-stroke:2cqw #15102b}
+.abyss .logo{left:0;right:0;text-align:center;top:20cqw;font:400 11.500cqw/1 "DotGothic16",monospace;color:#ece7d6;text-shadow:0 0 3cqw #000}
+
+@media (max-width:1180px){
+  :root{--side:262px}
+  .jersey{padding:28px 46px 20px 20px}
+  .zekken b{font-size:29px}.zekken small{font-size:20px}
+  main{padding:16px 26px 40px}
+  .works{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 細い画面では、ジャージが上に来て、線は横に通る */
+@media (max-width:860px){
+  .jersey{position:static;width:auto;padding:24px 18px 46px;gap:16px;background:linear-gradient(0deg,var(--enji) 0 10px,#fff 10px 17px,var(--enji) 17px 22px,#fff 22px 29px,var(--enji) 29px)}
+  .jersey::after{display:none}
+  .zekken{align-self:center;padding:15px 24px 13px}
+  .zekken b{font-size:clamp(33px,9.400vw,44px)}.zekken small{font-size:clamp(20px,5.600vw,27px)}
+  .intro{text-align:center;text-wrap:balance}
+  .index ul{border-top:0;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  .index a{border-top:1px solid #ffffff59;border-bottom:0}
+  .index ul+h2{margin-top:12px}
+  .index h2{padding-bottom:5px}
+  .tube{align-self:center}
+  main{margin:0;padding:10px 18px 24px}
+}
+@media (max-width:560px){
+  .jersey{padding-inline:16px}
+  main{padding:8px 0 40px}
+  .sort,.hint{margin-inline:16px}
+  .sort{gap:0 18px}
+  .works{grid-template-columns:1fr;gap:32px}
+  .work>:not(.pic){margin-inline:16px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track,.go,.arrow svg{transition:none}.like.draw .ink{animation:none}}
+</style>
+</head>
+<body>
+<header class="jersey">
+  <h1 class="zekken"><small>よりみち</small><b>自作ゲーム部</b></h1>
+  <p class="intro"><span>つくったゲームを置いています。</span><span>ブラウザですぐ遊べます。</span></p>
+  <nav class="index" id="index" aria-label="ゲームの一覧"></nav>
+  <a class="tube" href="https://www.youtube.com/@Can_You_Clear_It" target="_blank" rel="noopener"><svg viewBox="0 0 34 24" aria-hidden="true"><rect width="34" height="24" rx="6" fill="#fff"/><path d="M13.500 6.500v11l9.500-5.500z" fill="#8c1a3a"/></svg>YouTubeで動画を見る</a>
+</header>
+<main>
+  <div class="sort" id="sort" role="group" aria-label="並べ替え">
+    <button type="button" data-s="new">新着順</button>
+    <button type="button" data-s="like">人気順</button>
+    <button type="button" data-s="play">最後にプレイした順</button>
+  </div>
+  <p class="hint" id="hint" aria-live="polite"></p>
+  <ul class="works" id="works"></ul>
+</main>
+
+<script>
+{
+/* ===== 設定 =====
+   いいねの数をみんなで共有するには、Firebase の Realtime Database の URL を LIKES_DB に入れます。
+   （例 'https://〇〇-default-rtdb.asia-southeast1.firebasedatabase.app'）
+   空のあいだは、押した人のブラウザの中だけで数えます。 */
+const LIKES_DB='';
+const SHOW_OWN=false; // 保存先がないあいだ、自分の1票だけの数字を出すか
+
+/* ===== ゲーム =====
+   GitHubで公開したら、そのゲームに url と date（公開日）を足すと、遊べるゲームになります。
+   url がないものは COMING SOON です。画面写真は img/ に 16:9 で置き、shots に書いた順に流れます。
+   ロゴの見た目は、上の「ロゴ」のCSSに id の名前で書きます。 */
+const GAMES=[
+ {id:'cyclocross',title:'シクロクロス・レース',date:'2026-12-24',url:'https://yorimichi-game.github.io/cyclocross/',
+  shots:['cyclocross-1.webp','cyclocross-2.webp','cyclocross-3.webp','cyclocross-4.webp','cyclocross-5.webp'],
+  desc:'泥、砂、雪のコースを3周し、40人と競う1人称視点の自転車レース。',
+  more:['階段では自転車を降り、担いで走ります。バリアは跳び越えるか、降りて越えるか。前の人が残した轍（わだち）をなぞると、泥や砂でもスピードが落ちにくくなります。','走るほど自転車は傷み、パンクやチェーン落ちが起きやすくなります。ピットで予備に乗り換えるタイミングも勝負どころ。賞金でトレーニングをして体を鍛え、もっと軽い自転車を買い、全25種のウェアを集められます。'],
+  facts:[['操作','PCは矢印キーかWASD、スマホは画面のボタン'],['時間','1レース約15分。1周だけの練習もできます'],['保存','遊んだブラウザに自動で残ります']]},
+ {id:'machikado',title:'まちかど宅配便',logo:['まちかど','宅配便'],date:'2026-12-23',url:'https://yorimichi-game.github.io/machikado/',
+  shots:['machikado-1.webp','machikado-2.webp','machikado-3.webp','machikado-4.webp','machikado-5.webp'],
+  desc:'自転車で浅草の町を走り、お店の荷物を届ける3Dの配達ゲーム。',
+  more:['本物の町のデータをもとにした浅草が舞台です。雷門をくぐって仲見世を抜け、浅草寺の境内や隅田川のそばまで走れます。','運ぶのは、あたたかいスープカレーから割れやすい風鈴、重い冷蔵庫までいろいろ。立ちこぎは速いけれど体力を使い、タイヤが傷むとパンクします。稼いだお金で自転車を改造し、ジムで体を鍛えれば、もっと大きな荷物に挑めます。'],
+  facts:[['操作','PCは矢印キーかWASD、スマホは画面のスティック'],['保存','遊んだブラウザに自動で残ります'],['音','BGMと効果音が出ます']]},
+ {id:'hoshi',title:'ホシウマレ',logo:['ホシ','ウマレ'],shots:['hoshi.jpg'],desc:'星の輪を置いて誘いこみ、モンスターを仲間にする冒険RPG。育てて進化させ、ジムの星章を集める。'},
+ {id:'mount',title:'シルヴァンヌ峰',shots:['mount.jpg'],desc:'予算の中で装備を選び、架空の雪山に登るサバイバル。吹雪の日はテントを張り、湯を沸かして天気を待つ。'},
+ {id:'looper',title:'ループ・スタジオ',shots:['looper.jpg'],desc:'部屋に楽器を置いて音を重ね、自分の曲を作る。演奏が続くと、部屋のムードも上がっていく。'},
+ {id:'abyss',title:'深淵ノ七日間',shots:['abyss.jpg'],desc:'島、山の集落、都市。30の職業から一人を選び、閉ざされた土地で7日間を生き延びるドット絵のホラー。'}
+];
+
+const HANA='M32.0 30.1L32.7 29.7L33.6 29.7L34.5 29.9L35.4 30.3L36.2 31.1L36.8 32.1L37.1 33.2L37.0 34.5L36.6 35.8L35.8 37.0L34.7 38.0L33.3 38.8L31.6 39.2L29.8 39.2L28.0 38.7L26.3 37.8L24.8 36.5L23.8 34.8L23.1 32.8L23.0 30.7L23.5 28.5L24.5 26.5L26.1 24.7L28.2 23.3L30.6 22.4L33.3 22.1L36.0 22.5L38.6 23.5L40.9 25.1L42.8 27.3L44.1 29.9L44.7 32.8L44.5 35.8L43.5 38.7L41.8 41.4L39.4 43.6L36.4 45.2L33.1 46.1L29.5 46.2L25.9 45.5L22.6 43.9L19.8 41.5L17.6 38.5L16.2 35.0L15.7 31.3L16.3 27.5L17.8 23.8L20.3 20.6L23.5 18.0L27.4 16.2L31.7 15.4L36.2 15.6L40.5 16.9L44.4 19.1L47.7 22.2L50.1 26.1L51.5 30.5L51.7 35.1L50.7 39.6L48.5 43.9L50.4 47.4L50.7 49.9L50.5 52.1L49.7 54.1L48.6 55.8L47.1 57.0L45.3 57.8L43.3 58.0L41.2 57.7L39.0 56.9L37.0 55.5L35.0 52.8L33.8 55.9L32.2 57.9L30.4 59.3L28.4 60.1L26.5 60.5L24.5 60.2L22.7 59.5L21.1 58.2L19.9 56.5L19.0 54.4L18.6 51.9L19.1 48.6L16.1 49.9L13.6 50.2L11.3 49.8L9.3 49.0L7.7 47.8L6.5 46.3L5.8 44.4L5.6 42.4L6.0 40.3L6.9 38.2L8.4 36.2L11.1 34.3L8.0 33.0L6.1 31.4L4.8 29.5L4.0 27.6L3.7 25.6L4.0 23.6L4.8 21.9L6.2 20.3L7.9 19.1L10.0 18.3L12.5 18.0L15.8 18.6L14.6 15.5L14.4 13.0L14.8 10.7L15.7 8.8L17.0 7.2L18.5 6.1L20.4 5.4L22.4 5.3L24.5 5.7L26.6 6.7L28.5 8.3L30.4 11.1L31.7 8.0L33.4 6.2L35.3 4.9L37.3 4.1L39.3 3.9L41.2 4.3L43.0 5.2L44.5 6.5L45.6 8.3L46.4 10.5L46.6 13.0L45.9 16.2L49.0 15.1L51.5 15.0L53.8 15.5L55.7 16.4L57.2 17.7L58.3 19.4L58.9 21.2L59.0 23.2L58.5 25.3L57.5 27.4L55.8 29.3L53.0 31.0L56.0 32.5L57.8 34.2L59.0 36.2L59.7 38.2L59.8 40.2L59.4 42.1L58.5 43.8L57.1 45.3L55.2 46.4L53.1 47.0L50.5 47.2L47.3 46.4';
+const $=id=>document.getElementById(id);
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e};
+const svg=(box,html)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',box);s.setAttribute('aria-hidden','true');s.innerHTML=html;return s};
+const md=d=>(d.getMonth()+1)+'月'+d.getDate()+'日';
+
+/* この端末に残すもの：いいねしたゲーム、遊んだ時刻、並べ替え */
+const KEY='yorimichi-hub-v1';
+let me={liked:{},played:{},sort:'new'};
+try{me=Object.assign(me,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(_){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}};
+
+/* いいねの数 */
+let likes={};
+const count=id=>LIKES_DB?(likes[id]||0):(me.liked[id]?1:0);
+async function loadLikes(){
+  if(!LIKES_DB)return;
+  try{const r=await fetch(LIKES_DB+'/likes.json');if(!r.ok)return;likes=await r.json()||{};
+    for(const id in me.liked)if(me.liked[id]===1){await sendLike(id,1);me.liked[id]=2;keep()}
+  }catch(_){}
+  draw();
+}
+async function sendLike(id,n){
+  if(!LIKES_DB)return;
+  const r=await fetch(LIKES_DB+'/likes/'+id+'.json',{method:'PUT',body:JSON.stringify({'.sv':{increment:n}})});
+  if(!r.ok)throw new Error(r.status);
+  const v=await r.json();if(typeof v==='number')likes[id]=v;
+}
+
+/* 画面のスライド。端まで行くと、そのまま先頭へつながる */
+function slider(g){
+  const n=g.shots.length,pic=el('div','pic'),track=el('div','track');
+  const slide=k=>{const i=el('img');i.src='img/'+g.shots[k];i.alt=g.title+'の画面'+(k+1);i.draggable=false;const s=el('div','slide',i);if(!k)s.append(logo(g));return s};
+  if(n<2){pic.append(slide(0));return pic}
+  const all=[slide(n-1),...g.shots.map((_,k)=>slide(k)),slide(0)];
+  all[0].setAttribute('aria-hidden','true');all[n+1].setAttribute('aria-hidden','true');
+  track.append(...all);
+  const dots=el('div','dots',...g.shots.map(()=>el('i')));
+  let at=1,timer=0,seen=true;
+  const put=(still,dx=0)=>{track.classList.toggle('still',still);track.style.transform='translateX(calc('+(-at*100)+'% + '+dx+'px))';if(still)void track.offsetWidth;
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===(at-1+n)%n))};
+  const wrap=()=>{if(at>n){at=1;put(true)}else if(at<1){at=n;put(true)}};
+  const go=d=>{wrap();at+=d;put(false);wait()};
+  const calm=matchMedia('(prefers-reduced-motion:reduce)');
+  const wait=()=>{clearTimeout(timer);if(!calm.matches&&seen&&!document.hidden)timer=setTimeout(()=>{if(pic.querySelector(':focus-visible'))wait();else go(1)},4500)};
+  track.addEventListener('transitionend',e=>{if(e.target===track)wrap()});
+  const arrow=(c,label,d)=>{const b=el('button','arrow '+c,svg('0 0 30 34','<path d="M4 3l23 14L4 31z"/>'));b.type='button';b.setAttribute('aria-label',label);b.onclick=()=>go(d);return b};
+  // 指やマウスで横にはらっても動く
+  let x0=null;
+  track.onpointerdown=e=>{if(e.button)return;wrap();x0=e.clientX;clearTimeout(timer);track.setPointerCapture(e.pointerId)};
+  track.onpointermove=e=>{if(x0!==null)put(true,e.clientX-x0)};
+  track.onpointerup=track.onpointercancel=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;void track.offsetWidth;if(e.type==='pointerup'&&Math.abs(dx)>40)go(dx<0?1:-1);else{put(false);wait()}};
+  pic.append(track,dots,arrow('prev','前の画面',-1),arrow('next','次の画面',1));
+  pic.setAttribute('role','group');pic.setAttribute('aria-label',g.title+'の画面（'+n+'枚）');
+  document.addEventListener('visibilitychange',wait);
+  new IntersectionObserver(es=>{seen=es[0].isIntersecting;wait()}).observe(pic);
+  put(true);wait();return pic;
+}
+function logo(g){const l=el('div','logo',...(g.logo?[g.logo[0],el('span','',g.logo[1])]:[g.title]));l.setAttribute('aria-hidden','true');return l}
+
+/* 1本分の部品を作る。並べ替えでは作り直さず、順番だけ変える */
+const parts={};
+for(const g of GAMES){
+  const li=el('li','work '+g.id+(g.url?' live':' soon'));li.id=g.id;
+  if(!g.url){
+    const i=el('img');i.src='img/'+g.shots[0];i.alt=g.title+'の画面';
+    li.append(el('div','pic',i,logo(g),el('span','tag','COMING SOON')),el('h2','',g.title),el('p','',g.desc));
+    parts[g.id]={li,show(){}};continue;
+  }
+  const last=el('span'),num=el('b'),say=el('span','say');say.setAttribute('role','status');
+  const go=el('a','go','遊ぶ');go.href=g.url;go.target='_blank';go.rel='noopener';go.setAttribute('aria-label',g.title+'を遊ぶ');
+  go.onclick=()=>{me.played[g.id]=Date.now();keep();setTimeout(draw,400)};
+  const like=el('button','like',svg('0 0 64 64','<path class="guide" d="'+HANA+'"/><path class="ink" pathLength="1" d="'+HANA+'"/>'),el('span','','いいね！',num));
+  like.type='button';
+  let busy=false;
+  like.onclick=async()=>{
+    if(busy)return;busy=true;say.textContent='';
+    const had=me.liked[g.id],on=!had,before=likes[g.id]||0;
+    if(on)me.liked[g.id]=LIKES_DB?2:1;else delete me.liked[g.id];
+    likes[g.id]=Math.max(0,before+(on?1:-1));like.classList.toggle('draw',on);show();
+    try{await sendLike(g.id,on?1:-1);keep()}
+    catch(_){if(on)delete me.liked[g.id];else me.liked[g.id]=had;likes[g.id]=before;say.textContent='送れませんでした。少し待って、もう一度押してください。'}
+    busy=false;show();
+  };
+  const t=el('time','',md(new Date(g.date+'T00:00'))+'公開');t.dateTime=g.date;
+  const facts=el('dl');for(const [a,b] of g.facts||[])facts.append(el('dt','',a),el('dd','',b));
+  const more=(g.more||g.facts)&&el('details','more',el('summary','','くわしく見る'),el('div','',...(g.more||[]).map(x=>el('p','',x)),...(g.facts?[facts]:[])));
+  li.append(slider(g),el('div','info',
+    el('div','',el('h2','',g.title),el('p','lead',g.desc),el('div','meta',t,last)),
+    el('div','act',go,like,say),
+    ...(more?[more]:[])));
+  function show(){
+    const on=!!me.liked[g.id];num.textContent=LIKES_DB||SHOW_OWN?count(g.id):'';like.setAttribute('aria-pressed',on);
+    like.title=on?'もう一度押すと取り消せます':'';
+    const p=me.played[g.id];last.textContent=p?'最後に遊んだ日 '+md(new Date(p)):'';
+  }
+  parts[g.id]={li,show};
+}
+
+const by={
+  new:(a,b)=>b.date.localeCompare(a.date),
+  like:(a,b)=>count(b.id)-count(a.id)||by.new(a,b),
+  play:(a,b)=>(me.played[b.id]||0)-(me.played[a.id]||0)||by.new(a,b)
+};
+function draw(){
+  if(!by[me.sort])me.sort='new';
+  const live=GAMES.filter(g=>g.url).sort(by[me.sort]),soon=GAMES.filter(g=>!g.url);
+  for(const b of $('sort').children)b.setAttribute('aria-pressed',b.dataset.s===me.sort);
+  $('hint').textContent=me.sort==='play'&&!live.some(g=>me.played[g.id])?'まだ遊んだゲームがありません。「遊ぶ」を押すと、新しく遊んだものから並びます。':'';
+  const order=[...live,...soon].map(g=>parts[g.id].li),now=[...$('works').children];
+  if(order.some((e,i)=>e!==now[i]))$('works').replaceChildren(...order);
+  // いちばん上の1本は大きく出し、説明も開いておく
+  live.forEach((g,i)=>{const li=parts[g.id].li,was=li.classList.contains('top');li.classList.toggle('top',!i);const m=li.querySelector('.more');if(m&&was!==!i)m.open=!i});
+  for(const g of live)parts[g.id].show();
+  $('index').replaceChildren(...[['遊べるゲーム',live],['COMING SOON',soon]].filter(x=>x[1].length).flatMap(([name,list])=>[el('h2','',name),el('ul','',...list.map(g=>{const a=el('a','',g.title);a.href='#'+g.id;return el('li','',a)}))]));
+}
+$('sort').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.sort=b.dataset.s;keep();draw()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLikes()});
+draw();loadLikes();
+}
+</script>
+</body>
+</html>
