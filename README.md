@@ -1,6 +1,6 @@
-# よりみち自作ゲーム部
+# ゲーム部の部室
 
-つくったゲームの置き場です。 https://yorimichi-game.github.io/
+よりみち自作ゲーム部がつくったゲームを遊べるページです。 https://yorimichi-game.github.io/
 
 ## ゲームを足すとき
 
