@@ -182,6 +182,8 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
 .machikado .logo img{position:static;display:block;width:43cqw;height:auto}
 .hoshi .logo{left:4cqw;top:3.400cqw;font:400 12.400cqw/1 "Mochiy Pop One",sans-serif;color:#fff;-webkit-text-stroke:2.300cqw #23263f;filter:drop-shadow(0 .9cqw 0 #23263f);transform:rotate(-3deg)}
 .hoshi .logo span{color:#ffd23f}
+.tsundoku .logo{left:3cqw;top:2.400cqw}
+.tsundoku .logo img{position:static;display:block;width:50cqw;height:auto}
 .mount .logo{left:4cqw;top:3cqw}
 .mount .logo img{position:static;display:block;width:56cqw;height:auto}
 .cyclocross .logo{left:0;right:0;top:1.600cqw}
@@ -256,6 +258,11 @@ const SHOW_OWN=false; // 保存先がないあいだ、自分の1票だけの数
    url がないものは COMING SOON です。画面写真は img/ に 16:9 で置き、shots に書いた順に流れます。
    ロゴの見た目は、上の「ロゴ」のCSSに id の名前で書きます。絵のロゴは img/ に置いて logoImg に名前を書きます。 */
 const GAMES=[
+ {id:'tsundoku',title:'一生つんどく',logoImg:'tsundoku-logo.webp',date:'2026-12-24',url:'https://yorimichi-game.github.io/tsundoku/',
+  shots:['tsundoku-1.webp','tsundoku-2.webp','tsundoku-3.webp','tsundoku-4.webp','tsundoku-5.webp'],
+  desc:'本をずらしながら積み上げるバランスゲーム。積むほど、図書館から天の川銀河まで上っていく。',
+  more:['ひもにつるされた本が左右にゆれています。ねらった場所で落として、下の本からずらして重ねます。ずらすほど高得点。でも、上に載った本の重心がはみ出すと、そこから崩れて終わりです。','ビル、都庁、スカイツリー、富士山と、積んだ冊数で景色が変わります。10冊だけを使って、机の端からどこまで伸ばせるかを競う遊び方もあります。'],
+  facts:[['操作','PCはスペースキーかクリック、スマホはタップ'],['時間','1回数分'],['保存','遊んだブラウザに自動で残ります'],['音','BGMと効果音が出ます']]},
  {id:'mount',title:'デッドライン8600',logoImg:'deadline-8600.webp',date:'2026-12-24',url:'https://yorimichi-game.github.io/deadline8600/',
   shots:['deadline-1.webp','deadline-2.webp','deadline-3.webp','deadline-4.webp','deadline-5.webp'],
   desc:'予算の中で装備を選び、標高8,600mを目指して架空の三つの雪山に挑む登山サバイバル。',
