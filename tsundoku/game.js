@@ -289,7 +289,7 @@
   }
   function hud() {
     if (G.st === 'title') return; const e = G.mode === 'endless';
-    $('num').textContent = n(); $('unit').textContent = e ? '冊' : '/' + TEN + '冊'; $('sub').textContent = e ? G.pts.toLocaleString('ja-JP') + '点' : f2(reach()) + '冊ぶん'; $('place').textContent = e ? Art.STAGES[Art.stageAt(n())].n : G.plan ? 'お手本' : 'はみ出し';
+    $('num').textContent = n(); $('unit').textContent = e ? '冊' : '/' + TEN + '冊'; $('sub').textContent = e ? G.pts.toLocaleString('ja-JP') + '点' : f2(reach()) + '冊ぶん'; $('place').textContent = e ? Art.STAGES[Art.stageAt(n())].n : G.plan ? 'お手本' : 'はみ出し'; $('place').className = $('place').textContent.length > 7 ? 'long' : '';
     $('marks').hidden = !e; [...$('marks').children].forEach((m, i) => m.style.setProperty('--f', i < G.bm ? 1 : i === G.bm ? G.pip / 3 : 0)); $('marks').setAttribute('aria-label', `しおり ${G.bm}本`);
     $('next').hidden = !e; if (G.next && e) { const m = $('next').lastElementChild, sp = Art.sprite(G.next); m.width = sp.width; m.height = sp.height; m.style.width = sp.width / 3 * 0.55 + 'px'; m.getContext('2d').drawImage(sp, 0, 0); }
   }
