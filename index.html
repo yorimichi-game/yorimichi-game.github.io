@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>よりみち自作ゲーム部</title>
-<meta name="description" content="つくったゲームを置いています。インストールなしで、ブラウザですぐ遊べます。「シクロクロス・レース」と「まちかど宅配便」を公開中。">
+<meta name="description" content="つくったゲームを置いています。インストールなしで、ブラウザですぐ遊べます。「アンストッパブル・CX」と「まちかど宅配便」を公開中。">
 <link rel="canonical" href="https://yorimichi-game.github.io/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="よりみち自作ゲーム部">
 <meta property="og:title" content="よりみち自作ゲーム部">
-<meta property="og:description" content="つくったゲームを置いています。インストールなしで、ブラウザですぐ遊べます。「シクロクロス・レース」と「まちかど宅配便」を公開中。">
+<meta property="og:description" content="つくったゲームを置いています。インストールなしで、ブラウザですぐ遊べます。「アンストッパブル・CX」と「まちかど宅配便」を公開中。">
 <meta property="og:url" content="https://yorimichi-game.github.io/">
 <meta property="og:image" content="https://yorimichi-game.github.io/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -164,7 +164,8 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
 .hoshi .logo{left:4cqw;top:3.400cqw;font:400 12.400cqw/1 "Mochiy Pop One",sans-serif;color:#fff;-webkit-text-stroke:2.300cqw #23263f;filter:drop-shadow(0 .9cqw 0 #23263f);transform:rotate(-3deg)}
 .hoshi .logo span{color:#ffd23f}
 .mount .logo{left:6cqw;top:6cqw;font:700 9.600cqw/1.1 "Zen Old Mincho","Yu Mincho",serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 4cqw #1b3f73}
-.cyclocross .logo{left:0;right:0;text-align:center;top:2.500cqw;font:400 8.600cqw/1 "Dela Gothic One",sans-serif;letter-spacing:-.04em;color:#d92c1c;-webkit-text-stroke:1.700cqw #fff}
+.cyclocross .logo{left:0;right:0;top:1.600cqw}
+.cyclocross .logo img{position:static;display:block;width:45cqw;height:auto;margin:0 auto}
 .looper .logo{right:3.500cqw;bottom:5cqw;font:400 7cqw/1 "Dela Gothic One",sans-serif;letter-spacing:-.04em;color:#ffd34d;-webkit-text-stroke:2cqw #15102b}
 .abyss .logo{left:0;right:0;text-align:center;top:20cqw;font:400 11.500cqw/1 "DotGothic16",monospace;color:#ece7d6;text-shadow:0 0 3cqw #000}
 
@@ -230,9 +231,9 @@ const SHOW_OWN=false; // 保存先がないあいだ、自分の1票だけの数
 /* ===== ゲーム =====
    GitHubで公開したら、そのゲームに url と date（公開日）を足すと、遊べるゲームになります。
    url がないものは COMING SOON です。画面写真は img/ に 16:9 で置き、shots に書いた順に流れます。
-   ロゴの見た目は、上の「ロゴ」のCSSに id の名前で書きます。 */
+   ロゴの見た目は、上の「ロゴ」のCSSに id の名前で書きます。絵のロゴは img/ に置いて logoImg に名前を書きます。 */
 const GAMES=[
- {id:'cyclocross',title:'シクロクロス・レース',date:'2026-12-24',url:'https://yorimichi-game.github.io/cyclocross/',
+ {id:'cyclocross',title:'アンストッパブル・CX',logoImg:'unstoppable-cx.svg',date:'2026-12-24',url:'https://yorimichi-game.github.io/cyclocross/',
   shots:['cyclocross-1.webp','cyclocross-2.webp','cyclocross-3.webp','cyclocross-4.webp','cyclocross-5.webp'],
   desc:'泥、砂、雪のコースを3周し、40人と競う1人称視点の自転車レース。',
   more:['階段では自転車を降り、担いで走ります。バリアは跳び越えるか、降りて越えるか。前の人が残した轍（わだち）をなぞると、泥や砂でもスピードが落ちにくくなります。','走るほど自転車は傷み、パンクやチェーン落ちが起きやすくなります。ピットで予備に乗り換えるタイミングも勝負どころ。賞金でトレーニングをして体を鍛え、もっと軽い自転車を買い、全25種のウェアを集められます。'],
@@ -306,7 +307,7 @@ function slider(g){
   new IntersectionObserver(es=>{seen=es[0].isIntersecting;wait()}).observe(pic);
   put(true);wait();return pic;
 }
-function logo(g){const l=el('div','logo',...(g.logo?[g.logo[0],el('span','',g.logo[1])]:[g.title]));l.setAttribute('aria-hidden','true');return l}
+function logo(g){const i=g.logoImg&&el('img');if(i){i.src='img/'+g.logoImg;i.alt='';i.width=959;i.height=350;i.draggable=false}const l=el('div','logo',...(i?[i]:g.logo?[g.logo[0],el('span','',g.logo[1])]:[g.title]));l.setAttribute('aria-hidden','true');return l}
 
 /* 1本分の部品を作る。並べ替えでは作り直さず、順番だけ変える */
 const parts={};
