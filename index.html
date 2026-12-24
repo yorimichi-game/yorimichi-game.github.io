@@ -23,7 +23,6 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@500;700;800&family=Yusei+Magic&display=swap" rel="stylesheet">
 <!-- ゲームのロゴ用。使う文字だけを読みこむので軽い -->
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&text=%E3%83%9B%E3%82%B7%E3%82%A6%E3%83%9E%E3%83%AC&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=RocknRoll+One&text=%E3%81%BE%E3%81%A1%E3%81%8B%E3%81%A9%E5%AE%85%E9%85%8D%E4%BE%BF&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%82%B7%E3%82%AF%E3%83%AD%E3%82%B9%E3%83%BB%E3%83%AC%E3%83%BC%E3%83%AB%E3%83%97%E3%82%BF%E3%82%B8%E3%82%AA&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&text=%E6%B7%B1%E6%B7%B5%E3%83%8E%E4%B8%83%E6%97%A5%E9%96%93&display=swap" rel="stylesheet">
 <style>
@@ -179,8 +178,8 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
 /* ロゴ：それぞれのゲームの題字に合わせる */
 .logo{position:absolute;font-weight:400;line-height:1.05;white-space:nowrap;paint-order:stroke fill;pointer-events:none}
 .logo span{display:inline}
-.machikado .logo{left:9cqw;bottom:6cqw;font:400 8.500cqw/1.08 "RocknRoll One",sans-serif;color:#ffcf26;-webkit-text-stroke:2cqw #2a2420}
-.machikado .logo span{display:block}
+.machikado .logo{left:2.500cqw;top:2cqw}
+.machikado .logo img{position:static;display:block;width:43cqw;height:auto}
 .hoshi .logo{left:4cqw;top:3.400cqw;font:400 12.400cqw/1 "Mochiy Pop One",sans-serif;color:#fff;-webkit-text-stroke:2.300cqw #23263f;filter:drop-shadow(0 .9cqw 0 #23263f);transform:rotate(-3deg)}
 .hoshi .logo span{color:#ffd23f}
 .mount .logo{left:4cqw;top:3cqw}
@@ -262,7 +261,7 @@ const GAMES=[
   desc:'泥、砂、雪のコースを3周し、40人と競う1人称視点の自転車レース。',
   more:['階段では自転車を降り、担いで走ります。バリアは跳び越えるか、降りて越えるか。前の人が残した轍（わだち）をなぞると、泥や砂でもスピードが落ちにくくなります。','走るほど自転車は傷み、パンクやチェーン落ちが起きやすくなります。ピットで予備に乗り換えるタイミングも勝負どころ。賞金でトレーニングをして体を鍛え、もっと軽い自転車を買い、全25種のウェアを集められます。'],
   facts:[['操作','PCは矢印キーかWASD、スマホは画面のボタン'],['時間','1レース約15分。1周だけの練習もできます'],['保存','遊んだブラウザに自動で残ります']]},
- {id:'machikado',title:'まちかど宅配便',logo:['まちかど','宅配便'],date:'2026-12-23',url:'https://yorimichi-game.github.io/machikado/',
+ {id:'machikado',title:'まちかど宅配便',logoImg:'machikado-logo.svg',date:'2026-12-23',url:'https://yorimichi-game.github.io/machikado/',
   shots:['machikado-1.webp','machikado-2.webp','machikado-3.webp','machikado-4.webp','machikado-5.webp'],
   desc:'自転車で浅草の町を走り、お店の荷物を届ける3Dの配達ゲーム。',
   more:['本物の町のデータをもとにした浅草が舞台です。雷門をくぐって仲見世を抜け、浅草寺の境内や隅田川のそばまで走れます。','運ぶのは、あたたかいスープカレーから割れやすい風鈴、重い冷蔵庫までいろいろ。立ちこぎは速いけれど体力を使い、タイヤが傷むとパンクします。稼いだお金で自転車を改造し、ジムで体を鍛えれば、もっと大きな荷物に挑めます。'],
