@@ -7,7 +7,7 @@ import http.server, json, os, pathlib, re, shutil, subprocess, sys, tempfile, th
 import urllib.error, urllib.parse, urllib.request
 
 CHANNEL = os.environ.get('CHANNEL') or 'UCTKS2rFZRfqj4_Mnme4QBeA'  # よりみち自作ゲーム部（@Can_You_Clear_It）
-SHOW = 12  # ページに並べる本数
+SHOW = 12  # ページに並べる本数（新しい順）
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'videos.json'
 PAGE = '''<!doctype html><meta charset="utf-8"><div id="p"></div>
 <script src="https://www.youtube.com/iframe_api"></script><script>
