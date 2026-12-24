@@ -131,6 +131,27 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
   .more{grid-column:1}
 }
 
+/* プレイ動画：YouTubeのプレーヤーを横に並べる */
+.tv{grid-column:1/-1}
+.tv header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-bottom:10px}
+.tv h2{font:400 26px/1.3 "Yusei Magic","M PLUS 1",sans-serif;margin-right:auto}
+.tv header a{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:700;font-size:15px}
+.tv header svg{width:30px;flex:none}
+.tv a:hover{text-decoration:underline;text-underline-offset:4px}
+.turn{display:flex}
+.turn[hidden]{display:none}
+.turn button{width:44px;height:44px;display:grid;place-items:center}
+.turn svg{width:20px;fill:var(--stripe)}
+.turn button:first-child svg{transform:scaleX(-1)}
+.turn button:disabled{opacity:.3;cursor:default}
+.reel{list-style:none;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.reel li{flex:0 0 auto;width:min-content;scroll-snap-align:start}
+.reel iframe{display:block;border:0;height:392px;aspect-ratio:9/16;background:#17151a}
+.reel .wide iframe{width:min(480px,82vw);height:auto;aspect-ratio:16/9}
+.reel p{font-weight:700;font-size:14px;line-height:1.5;margin-top:9px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.reel a{display:flex;align-items:center;min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.reel a+a{margin-top:-8px;font-weight:700}
+
 /* 遊ぶ：寄り道をさそう矢印の看板 */
 .go{position:relative;isolation:isolate;display:inline-grid;place-items:center;min-height:66px;padding:0 58px 4px 36px;font:400 31px/1 "Yusei Magic","M PLUS 1",sans-serif;letter-spacing:.06em;color:var(--marker);transform:rotate(-2deg);transition:transform .16s}
 .go::before,.go::after{content:"";position:absolute;z-index:-1;clip-path:polygon(0 0,calc(100% - 36px) 0,100% 50%,calc(100% - 36px) 100%,0 100%)}
@@ -198,6 +219,9 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
   .sort{gap:0 18px}
   .works{grid-template-columns:1fr;gap:32px}
   .work>:not(.pic){margin-inline:16px}
+  .tv header{margin-inline:16px}
+  .reel{padding-inline:16px;scroll-padding-inline:16px}
+  .turn{display:none}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track,.go,.arrow svg{transition:none}.like.draw .ink{animation:none}}
 </style>
@@ -348,6 +372,36 @@ for(const g of GAMES){
   parts[g.id]={li,show};
 }
 
+/* プレイ動画。videos.json は、GitHubが1時間に1回ほどYouTubeから作り直す（tools/videos.py）。
+   動画がまだないときは、欄ごと出さない。
+   YouTubeの再生数に入るのは、プレーヤーの再生ボタンを直接押したときだけなので、自動再生にはしない。 */
+const TUBE='https://www.youtube.com/@Can_You_Clear_It',SHOW=12;
+let tv=null;
+async function loadVideos(){
+  let list;
+  try{const r=await fetch('videos.json',{cache:'no-cache'});if(!r.ok)return;list=(await r.json()).videos}catch(_){return}
+  list=(list||[]).filter(v=>/^[\w-]{11}$/.test(v.id)).slice(0,SHOW);
+  if(!list.length)return;
+  const flat=s=>s.normalize('NFKC').toLowerCase().replace(/[\s・\-_]/g,'');
+  const link=(t,u)=>{const a=el('a','',t);a.href=u;a.target='_blank';a.rel='noopener';return a};
+  // プレーヤーは重いので、画面に入りそうになったものから読み込む
+  const near=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.src=e.target.dataset.src;near.unobserve(e.target)}},{rootMargin:'300px 60px'});
+  const reel=el('ul','reel',...list.map(v=>{
+    const f=el('iframe');f.title=v.title;f.referrerPolicy='strict-origin-when-cross-origin';
+    f.allow='encrypted-media; picture-in-picture; web-share; fullscreen';f.dataset.src='https://www.youtube.com/embed/'+v.id+'?playsinline=1&rel=0';near.observe(f);
+    const li=el('li',v.short?'':'wide',f,el('p','',v.title),link('YouTubeで見る','https://www.youtube.com/'+(v.short?'shorts/':'watch?v=')+v.id));
+    const g=GAMES.find(g=>g.url&&flat(v.title).includes(flat(g.title)));
+    if(g){const a=link('このゲームで遊ぶ',g.url);a.onclick=()=>{me.played[g.id]=Date.now();keep()};li.append(a)}
+    return li;
+  }));
+  const turn=el('div','turn',...[[-1,'前の動画'],[1,'次の動画']].map(([d,label])=>{const b=el('button','',svg('0 0 30 34','<path d="M4 3l23 14L4 31z"/>'));b.type='button';b.setAttribute('aria-label',label);b.onclick=()=>reel.scrollBy({left:d*reel.clientWidth*.8,behavior:'smooth'});return b}));
+  const fit=()=>{const max=reel.scrollWidth-reel.clientWidth;turn.hidden=max<4;turn.children[0].disabled=reel.scrollLeft<4;turn.children[1].disabled=reel.scrollLeft>max-4};
+  const sub=link('チャンネル登録',TUBE+'?sub_confirmation=1');sub.prepend(svg('0 0 34 24','<rect width="34" height="24" rx="6" fill="#f03"/><path d="M13.500 6.500v11l9.500-5.500z" fill="#fff"/>'));
+  tv=el('li','tv',el('header','',el('h2','','プレイ動画'),sub,turn),reel);tv.id='movie';
+  reel.onscroll=fit;new ResizeObserver(fit).observe(reel);
+  draw();
+}
+
 const by={
   new:(a,b)=>b.date.localeCompare(a.date),
   like:(a,b)=>count(b.id)-count(a.id)||by.new(a,b),
@@ -359,6 +413,7 @@ function draw(){
   for(const b of $('sort').children)b.setAttribute('aria-pressed',b.dataset.s===me.sort);
   $('hint').textContent=me.sort==='play'&&!live.some(g=>me.played[g.id])?'まだ遊んだゲームがありません。「遊ぶ」を押すと、新しく遊んだものから並びます。':'';
   const order=[...live,...soon].map(g=>parts[g.id].li),now=[...$('works').children];
+  if(tv)order.splice(1,0,tv); // いちばん上のゲームのすぐ下
   if(order.some((e,i)=>e!==now[i]))$('works').replaceChildren(...order);
   // いちばん上の1本は大きく出し、説明も開いておく
   live.forEach((g,i)=>{const li=parts[g.id].li,was=li.classList.contains('top');li.classList.toggle('top',!i);const m=li.querySelector('.more');if(m&&was!==!i)m.open=!i});
@@ -367,7 +422,7 @@ function draw(){
 }
 $('sort').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.sort=b.dataset.s;keep();draw()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLikes()});
-draw();loadLikes();
+draw();loadLikes();loadVideos();
 }
 </script>
 </body>

@@ -1,0 +1,31 @@
+name: YouTubeの動画一覧を更新
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/videos.py', '.github/workflows/videos.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: videos
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/videos.py
+      - name: 変わったときだけ反映する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add videos.json
+          git diff --cached --quiet && exit 0
+          git config user.name yorimichi-game
+          git config user.email yorimichi-game@users.noreply.github.com
+          git commit -m "動画一覧を更新"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

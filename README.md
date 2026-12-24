@@ -5,3 +5,7 @@
 ## ゲームを足すとき
 
 `index.html` の `GAMES` に1件足し、`img/` に16:9の画面写真を置きます。`url` と `date`（公開日）があるものは遊べるゲーム、ないものは COMING SOON になります。
+
+## プレイ動画
+
+YouTubeに動画を公開すると、1時間に1回ほどの自動更新（`.github/workflows/videos.yml`）で `videos.json` に入り、ページに並びます。すぐに反映したいときは、Actions の「YouTubeの動画一覧を更新」で Run workflow を押します。
