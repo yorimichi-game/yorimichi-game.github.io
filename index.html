@@ -169,6 +169,7 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
 .abyss .logo{left:0;right:0;text-align:center;top:20cqw;font:400 11.500cqw/1 "DotGothic16",monospace;color:#ece7d6;text-shadow:0 0 3cqw #000}
 
 @media (max-width:1180px){
+  .intro{font-size:13px;letter-spacing:-.01em}
   :root{--side:262px}
   .jersey{padding:28px 46px 20px 20px}
   .zekken b{font-size:29px}.zekken small{font-size:20px}
@@ -181,7 +182,7 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
   .jersey::after{display:none}
   .zekken{align-self:center;padding:15px 24px 13px}
   .zekken b{font-size:clamp(33px,9.400vw,44px)}.zekken small{font-size:clamp(20px,5.600vw,27px)}
-  .intro{text-align:center;text-wrap:balance}
+  .intro{text-align:center;text-wrap:balance;font-size:14px;letter-spacing:0}
   .index ul{border-top:0;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
   .index a{border-top:1px solid #ffffff59;border-bottom:0}
   .index ul+h2{margin-top:12px}
@@ -260,11 +261,11 @@ try{me=Object.assign(me,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(_){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}};
 
 /* いいねの数 */
-let likes={};
+let likes={},got=!LIKES_DB; // got=数を読みこめたか。読みこむまでは数字を出さない
 const count=id=>LIKES_DB?(likes[id]||0):(me.liked[id]?1:0);
 async function loadLikes(){
   if(!LIKES_DB)return;
-  try{const r=await fetch(LIKES_DB+'/likes.json');if(!r.ok)return;likes=await r.json()||{};
+  try{const r=await fetch(LIKES_DB+'/likes.json');if(!r.ok)return;likes=await r.json()||{};got=true;
     for(const id in me.liked)if(me.liked[id]===1){await sendLike(id,1);me.liked[id]=2;keep()}
   }catch(_){}
   draw();
@@ -339,7 +340,7 @@ for(const g of GAMES){
     el('div','act',go,like,say),
     ...(more?[more]:[])));
   function show(){
-    const on=!!me.liked[g.id];num.textContent=LIKES_DB||SHOW_OWN?count(g.id):'';like.setAttribute('aria-pressed',on);
+    const on=!!me.liked[g.id];num.textContent=got&&(LIKES_DB||SHOW_OWN)?count(g.id):'';like.setAttribute('aria-pressed',on);
     like.title=on?'もう一度押すと取り消せます':'';
     const p=me.played[g.id];last.textContent=p?'最後に遊んだ日 '+md(new Date(p)):'';
   }
