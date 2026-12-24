@@ -23,7 +23,6 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@500;700;800&family=Yusei+Magic&display=swap" rel="stylesheet">
 <!-- ゲームのロゴ用。使う文字だけを読みこむので軽い -->
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&text=%E3%83%9B%E3%82%B7%E3%82%A6%E3%83%9E%E3%83%AC&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&text=%E3%82%B7%E3%83%AB%E3%83%B4%E3%82%A1%E3%83%B3%E3%83%8C%E5%B3%B0&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=RocknRoll+One&text=%E3%81%BE%E3%81%A1%E3%81%8B%E3%81%A9%E5%AE%85%E9%85%8D%E4%BE%BF&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%82%B7%E3%82%AF%E3%83%AD%E3%82%B9%E3%83%BB%E3%83%AC%E3%83%BC%E3%83%AB%E3%83%97%E3%82%BF%E3%82%B8%E3%82%AA&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&text=%E6%B7%B1%E6%B7%B5%E3%83%8E%E4%B8%83%E6%97%A5%E9%96%93&display=swap" rel="stylesheet">
@@ -184,7 +183,8 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
 .machikado .logo span{display:block}
 .hoshi .logo{left:4cqw;top:3.400cqw;font:400 12.400cqw/1 "Mochiy Pop One",sans-serif;color:#fff;-webkit-text-stroke:2.300cqw #23263f;filter:drop-shadow(0 .9cqw 0 #23263f);transform:rotate(-3deg)}
 .hoshi .logo span{color:#ffd23f}
-.mount .logo{left:6cqw;top:6cqw;font:700 9.600cqw/1.1 "Zen Old Mincho","Yu Mincho",serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 4cqw #1b3f73}
+.mount .logo{left:4cqw;top:3cqw}
+.mount .logo img{position:static;display:block;width:56cqw;height:auto}
 .cyclocross .logo{left:0;right:0;top:1.600cqw}
 .cyclocross .logo img{position:static;display:block;width:45cqw;height:auto;margin:0 auto}
 .looper .logo{right:3.500cqw;bottom:5cqw;font:400 7cqw/1 "Dela Gothic One",sans-serif;letter-spacing:-.04em;color:#ffd34d;-webkit-text-stroke:2cqw #15102b}
@@ -268,7 +268,7 @@ const GAMES=[
   more:['本物の町のデータをもとにした浅草が舞台です。雷門をくぐって仲見世を抜け、浅草寺の境内や隅田川のそばまで走れます。','運ぶのは、あたたかいスープカレーから割れやすい風鈴、重い冷蔵庫までいろいろ。立ちこぎは速いけれど体力を使い、タイヤが傷むとパンクします。稼いだお金で自転車を改造し、ジムで体を鍛えれば、もっと大きな荷物に挑めます。'],
   facts:[['操作','PCは矢印キーかWASD、スマホは画面のスティック'],['保存','遊んだブラウザに自動で残ります'],['音','BGMと効果音が出ます']]},
  {id:'hoshi',title:'ホシウマレ',logo:['ホシ','ウマレ'],shots:['hoshi.jpg'],desc:'星の輪を置いて誘いこみ、モンスターを仲間にする冒険RPG。育てて進化させ、ジムの星章を集める。'},
- {id:'mount',title:'シルヴァンヌ峰',shots:['mount.jpg'],desc:'予算の中で装備を選び、架空の雪山に登るサバイバル。吹雪の日はテントを張り、湯を沸かして天気を待つ。'},
+ {id:'mount',title:'デッドライン8600',logoImg:'deadline-8600.webp',shots:['mount.jpg'],desc:'予算の中で装備を選び、標高8,600mを目指して架空の三つの雪山に挑むサバイバル。吹雪の日はテントを張り、湯を沸かして天気を待つ。'},
  {id:'looper',title:'ループ・スタジオ',shots:['looper.jpg'],desc:'部屋に楽器を置いて音を重ね、自分の曲を作る。演奏が続くと、部屋のムードも上がっていく。'},
  {id:'abyss',title:'深淵ノ七日間',shots:['abyss.jpg'],desc:'島、山の集落、都市。30の職業から一人を選び、閉ざされた土地で7日間を生き延びるドット絵のホラー。'}
 ];
