@@ -90,5 +90,5 @@ body.touch #wallC{top:56%}body.touch #wallB{gap:8px;padding:0 10px}body.touch #w
 <div id="fade"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-import('./js/main.js').catch(e => { console.error(e); document.querySelector('#lead').textContent = '読み込めませんでした。通信を確認して、開き直してください。'; });
+import('./js/main.js').catch(e => { console.error(e); if (!window.no3d) document.querySelector('#lead').textContent = '読み込めませんでした。通信を確認して、開き直してください。'; });
 </script></body></html>

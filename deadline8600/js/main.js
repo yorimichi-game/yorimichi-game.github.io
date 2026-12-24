@@ -30,7 +30,7 @@ const KEY = 'sylvanne-save-1';
 const lead = $('#lead'), bar = $('#prog i'), prog = (v, t) => { bar.style.width = v * 100 + '%'; if (t) lead.textContent = t; }, tick = () => new Promise(r => setTimeout(r, 0));
 MT.n = +(location.hash.match(/m([123])/)?.[1] || 0) || (() => { try { return JSON.parse(localStorage.getItem(KEY))?.mt || 1; } catch { return 1; } })(); // 記録のある山から始める
 
-const canvas = $('#c'); let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch (e) { lead.textContent = 'この端末では3D（WebGL）を表示できませんでした。'; throw e; }
+const canvas = $('#c'); let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch (e) { window.no3d = true; $('#prog').hidden = true; lead.textContent = 'この環境では、3D（WebGL）を表示できませんでした。ほかのブラウザか、別の端末で開いてください。'; throw e; }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(56, 1, .14, 34000); scene.fog = new THREE.FogExp2(0xffffff, .0001);
 const sun = new THREE.DirectionalLight(); sun.castShadow = true; const sr = touch ? 34 : 46; sun.shadow.mapSize.set(touch ? 2048 : 4096, touch ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -sr, right: sr, top: sr, bottom: -sr, near: 1, far: 260 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .05; sun.shadow.radius = 2.2;
@@ -234,7 +234,8 @@ function step(dt) {
   audio.update(dt, { wind: env.v * .5, inside, alt: p.y, fire: h && h.d.door && inside > .5, rain: S.rain * S.fall, weak: weak || faint > 0, on: playing });
 }
 function draw() { renderer.setRenderTarget(rtA); renderer.render(scene, cam); quad.material = tone; renderer.setRenderTarget(rtB); renderer.render(qs, qc); quad.material = kuwa; renderer.setRenderTarget(null); renderer.render(qs, qc); }
-let last = 0, slow = 0, frames = 0; function loop(t) { requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (busy || !$('#map').hidden) return; step(clamp(raw, 0, .05)); draw(); if (raw < .25) { slow += raw; if (++frames === 60) { const a = slow / 60; if (a > .03 && ratio > .65) { ratio = Math.max(.65, ratio * .82); size(); } else if (a > .034) terr.setDetail(1.4); slow = frames = 0; } } }
+// 重いときは画質を下げ、余裕が続いたら一度だけ元へ近づける
+let last = 0, slow = 0, frames = 0, good = 0, tried = false, roof = ratio; function loop(t) { requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (busy || !$('#map').hidden) return; step(clamp(raw, 0, .05)); draw(); if (raw < .25) { slow += raw; if (++frames === 60) { const a = slow / 60; if (a > .03 && ratio > .65) { ratio = Math.max(.65, ratio * .82); if (tried) roof = ratio; good = 0; size(); } else if (a > .034) terr.setDetail(1.4); else if (a < .019 && ratio < roof - .01) { if (++good > 4) { good = 0; tried = true; ratio = Math.min(roof, ratio / .82); size(); } } else good = 0; slow = frames = 0; } } }
 
 // ---------- 始める ----------
 let titleH = 7.75; const view = (x, y, z, tx, ty, tz) => { cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); };
