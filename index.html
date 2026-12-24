@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ゲーム部の部室｜よりみち自作ゲーム部</title>
-<meta name="description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「アンストッパブル・CX」と「まちかど宅配便」を公開中。">
+<meta name="description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
 <link rel="canonical" href="https://yorimichi-game.github.io/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="よりみち自作ゲーム部">
 <meta property="og:title" content="ゲーム部の部室｜よりみち自作ゲーム部">
-<meta property="og:description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「アンストッパブル・CX」と「まちかど宅配便」を公開中。">
+<meta property="og:description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
 <meta property="og:url" content="https://yorimichi-game.github.io/">
 <meta property="og:image" content="https://yorimichi-game.github.io/img/og-bushitsu.jpg">
 <meta property="og:image:width" content="1200">
@@ -256,6 +256,11 @@ const SHOW_OWN=false; // 保存先がないあいだ、自分の1票だけの数
    url がないものは COMING SOON です。画面写真は img/ に 16:9 で置き、shots に書いた順に流れます。
    ロゴの見た目は、上の「ロゴ」のCSSに id の名前で書きます。絵のロゴは img/ に置いて logoImg に名前を書きます。 */
 const GAMES=[
+ {id:'mount',title:'デッドライン8600',logoImg:'deadline-8600.webp',date:'2026-12-24',url:'https://yorimichi-game.github.io/deadline8600/',
+  shots:['deadline-1.webp','deadline-2.webp','deadline-3.webp','deadline-4.webp','deadline-5.webp'],
+  desc:'予算の中で装備を選び、標高8,600mを目指して架空の三つの雪山に挑む登山サバイバル。',
+  more:['寒さ、風、ぬれ、空腹と向き合いながら、山小屋やテントで眠り、何日もかけて頂を目指します。どの服を着て、何を背負うか。予算と重さの中で選んだ装備が、山の上での体感温度を決めます。','三つの山は、登るほど厳しくなります。壁をピッケルで登り、クレバスを避け、雪崩から逃げ、最後は空気が三分の一しかない高さへ。登頂したら、ふもとまで歩いて帰ってください。報奨金が、次の山の支度に使えます。'],
+  facts:[['操作','PCはWASDとマウス、スマホは画面のスティック'],['時間','一つの山に数時間。途中で記録して、続きから遊べます'],['保存','遊んだブラウザに自動で残ります'],['動作','3Dの重いゲームです。動きが重いときは、メニューの「絵画調」を切ると軽くなります']]},
  {id:'cyclocross',title:'アンストッパブル・CX',logoImg:'unstoppable-cx.svg',date:'2026-12-24',url:'https://yorimichi-game.github.io/cyclocross/',
   shots:['cyclocross-1.webp','cyclocross-2.webp','cyclocross-3.webp','cyclocross-4.webp','cyclocross-5.webp'],
   desc:'泥、砂、雪のコースを3周し、40人と競う1人称視点の自転車レース。',
@@ -267,7 +272,6 @@ const GAMES=[
   more:['本物の町のデータをもとにした浅草が舞台です。雷門をくぐって仲見世を抜け、浅草寺の境内や隅田川のそばまで走れます。','運ぶのは、あたたかいスープカレーから割れやすい風鈴、重い冷蔵庫までいろいろ。立ちこぎは速いけれど体力を使い、タイヤが傷むとパンクします。稼いだお金で自転車を改造し、ジムで体を鍛えれば、もっと大きな荷物に挑めます。'],
   facts:[['操作','PCは矢印キーかWASD、スマホは画面のスティック'],['保存','遊んだブラウザに自動で残ります'],['音','BGMと効果音が出ます']]},
  {id:'hoshi',title:'ホシウマレ',logo:['ホシ','ウマレ'],shots:['hoshi.jpg'],desc:'星の輪を置いて誘いこみ、モンスターを仲間にする冒険RPG。育てて進化させ、ジムの星章を集める。'},
- {id:'mount',title:'デッドライン8600',logoImg:'deadline-8600.webp',shots:['mount.jpg'],desc:'予算の中で装備を選び、標高8,600mを目指して架空の三つの雪山に挑むサバイバル。吹雪の日はテントを張り、湯を沸かして天気を待つ。'},
  {id:'looper',title:'ループ・スタジオ',shots:['looper.jpg'],desc:'部屋に楽器を置いて音を重ね、自分の曲を作る。演奏が続くと、部屋のムードも上がっていく。'},
  {id:'abyss',title:'深淵ノ七日間',shots:['abyss.jpg'],desc:'島、山の集落、都市。30の職業から一人を選び、閉ざされた土地で7日間を生き延びるドット絵のホラー。'}
 ];
