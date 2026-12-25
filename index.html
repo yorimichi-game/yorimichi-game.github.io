@@ -11,14 +11,14 @@
   gtag('js', new Date());
 </script>
 <title>ゲーム部の部室｜よりみち自作ゲーム部</title>
-<meta name="description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「完熟戦線」「一生つんどく」「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
+<meta name="description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「奥義将棋」「完熟戦線」「一生つんどく」「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
 <link rel="canonical" href="https://yorimichi-game.github.io/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="よりみち自作ゲーム部">
 <meta property="og:title" content="ゲーム部の部室｜よりみち自作ゲーム部">
-<meta property="og:description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「完熟戦線」「一生つんどく」「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
+<meta property="og:description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「奥義将棋」「完熟戦線」「一生つんどく」「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
 <meta property="og:url" content="https://yorimichi-game.github.io/">
 <meta property="og:image" content="https://yorimichi-game.github.io/img/og-bushitsu.jpg">
 <meta property="og:image:width" content="1200">
@@ -191,6 +191,8 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
 .machikado .logo img{position:static;display:block;width:43cqw;height:auto}
 .hoshi .logo{left:4cqw;top:3.400cqw;font:400 12.400cqw/1 "Mochiy Pop One",sans-serif;color:#fff;-webkit-text-stroke:2.300cqw #23263f;filter:drop-shadow(0 .9cqw 0 #23263f);transform:rotate(-3deg)}
 .hoshi .logo span{color:#ffd23f}
+.shogi .logo{right:10.600cqw;top:1.600cqw}
+.shogi .logo img{position:static;display:block;width:16.200cqw;height:auto}
 .kanjuku .logo{left:2.400cqw;top:1.800cqw}
 .kanjuku .logo img{position:static;display:block;width:35cqw;height:auto}
 .tsundoku .logo{left:3cqw;top:2.400cqw}
@@ -270,6 +272,11 @@ const SHOW_OWN=false; // 保存先がないあいだ、自分の1票だけの数
    url がないものは COMING SOON です。画面写真は img/ に 16:9 で置き、shots に書いた順に流れます。
    ロゴの見た目は、上の「ロゴ」のCSSに id の名前で書きます。絵のロゴは img/ に置いて logoImg に名前を書きます。 */
 const GAMES=[
+ {id:'shogi',title:'奥義将棋',logoImg:'shogi-logo.webp',date:'2026-12-25',url:'https://yorimichi-game.github.io/shogi/',
+  shots:['shogi-1.webp','shogi-2.webp','shogi-3.webp','shogi-4.webp','shogi-5.webp'],
+  desc:'成れば龍が舞い、囲いが完成すれば必殺技。ルールしか知らなくても、戦い方がわかってくる将棋ゲーム。',
+  more:['香車は地面をえぐって突き進み、角は電撃、飛車はレーザーになって走ります。取られた駒は、盤の外まで弾き飛びます。矢倉や穴熊などの囲いを組み上げると、城や熊が現れます。','駒の動かし方を知っていれば、すぐに始められます。おすすめの手は矢印で光り、一手の意味は実況が伝えます。どちらがなぜ優勢なのかも、対局の途中で確かめられます。終わったら、勝負の分かれ目をふり返れます。用語、手筋、詰みの形、戦法は、道場で駒を動かしながら学べます。'],
+  facts:[['操作','PCはマウス、スマホはタップ'],['相手','コンピューター。強さは3段階'],['保存','遊んだブラウザに自動で残ります'],['音','効果音が大きめに鳴ります。声の実況もつけられます']]},
  {id:'kanjuku',title:'完熟戦線',logoImg:'kanjuku-logo.webp',date:'2026-12-25',url:'https://yorimichi-game.github.io/kanjuku/',
   shots:['kanjuku-1.webp','kanjuku-2.webp','kanjuku-3.webp','kanjuku-4.webp','kanjuku-5.webp'],
   desc:'スーパーを舞台に、トマト祭りとオレンジ祭りが果物を投げ合う、最大20対20の1人称視点の対戦ゲーム。',

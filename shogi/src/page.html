@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!--PUB_HEAD-->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>奥義将棋</title>
+<meta name="claude:search" content="奥義将棋は、成り・囲い・王手・詰みで必殺技のような演出が出る将棋ゲームです。香車は地面をえぐって突進し、角は電撃、飛車はレーザーになって走り、取った駒は画面の外まで弾き飛びます。CPUと対局でき、囲いの完成まであと何手かを光で案内するアシストと、形勢ゲージがあります。和風の墨と炎に、アニメ風のカットインを重ねた見た目です。初心者向けに、一手の意味を伝える実況、形勢の理由がわかる戦況、対局後のふり返り、用語・手筋・詰み・戦法を盤で学べる道場があります。">
+<style>
+/*FONTS*/
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gold:#e0b76a;--paper:#fff4da;--ink:#120a10;
+  --brush:"Ougi Brush","Yuji Syuku",serif;--mincho:"Ougi Mincho","Shippori Mincho B1",serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b0710;color:var(--paper);font-family:var(--mincho);user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:700 15px var(--mincho);color:var(--paper);background:rgba(30,18,30,.85);border:1.5px solid rgba(224,183,106,.6);border-radius:10px;cursor:pointer;min-height:40px;padding:6px 14px}
+button:active{transform:scale(.95)}
+button:focus-visible{outline:3px solid #6ad0ff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="将棋盤"></canvas>
+
+<style>
+#hud{position:fixed;top:calc(var(--st) + 6px);left:8px;right:8px;display:flex;gap:6px;justify-content:flex-end;align-items:center;pointer-events:none;z-index:2}
+#hud button{pointer-events:auto;min-width:44px;height:42px;padding:0 10px;font-size:19px}
+#hud .brand{margin-right:auto;font:22px var(--brush);color:var(--gold);letter-spacing:.08em;white-space:nowrap;overflow:hidden}
+#btn-assist{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:70px!important}
+#btn-assist span{font-size:11px}
+#btn-assist i{display:flex;gap:4px}
+#btn-assist s{width:8px;height:8px;border-radius:50%;background:#453846;text-decoration:none}
+#btn-assist[data-level="1"] s:nth-child(1),#btn-assist[data-level="2"] s{background:#59ffe0;box-shadow:0 0 7px #59ffe0}
+#btn-sound.off{opacity:.45;text-decoration:line-through}
+#btn-book{font-family:var(--brush)}
+#btn-sit{font:700 15px var(--mincho);background:linear-gradient(#1f5f8a,#0d2c48);border-color:#7ad0ff}
+@media (max-width:520px){#hud .brand{display:none}#btn-sit{margin-right:auto}}
+#chip{position:fixed;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;padding:5px 12px;border:1.5px solid var(--c);border-radius:20px;background:rgba(16,8,18,.85);box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent);pointer-events:none;white-space:nowrap;z-index:1}
+#chip b{font:19px var(--brush);color:var(--c)}
+#chip i{display:flex;gap:4px}
+#chip s{width:10px;height:10px;transform:rotate(45deg);border:1.5px solid var(--c);text-decoration:none}
+#chip s.on{background:var(--c);box-shadow:0 0 8px var(--c)}
+#chip em{font:700 12px var(--mincho);font-style:normal}
+#chip.near{animation:near .7s ease-in-out infinite alternate}
+@keyframes near{to{box-shadow:0 0 28px var(--c),0 0 6px #fff}}
+</style>
+<div id="hud" hidden>
+  <div class="brand">奥義将棋</div>
+  <button id="btn-sit" title="いまの戦況をくわしく見る">戦況</button>
+  <button id="btn-assist" data-level="2" title="アシストの切り替え" aria-label="アシストの切り替え"><i><s></s><s></s></i><span id="assist-name">しっかり</span></button>
+  <button id="btn-undo" title="待った" aria-label="待った">↶</button>
+  <button id="btn-book" title="奥義帳(囲いの一覧)" aria-label="奥義帳">帳</button>
+  <button id="btn-sound" title="音" aria-label="音のオン・オフ">♪</button>
+  <button id="btn-menu" title="メニュー" aria-label="メニュー">≡</button>
+</div>
+<div id="chip" hidden><b></b><i></i><em></em></div>
+
+<style>
+#talk{position:fixed;z-index:1;display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;font:700 14px/1.45 var(--mincho);background:rgba(14,8,18,.9);border:1.5px solid rgba(224,183,106,.7);border-left:6px solid var(--gold);border-radius:8px;min-height:0;transform:none}
+#talk,#chip{transition:opacity .15s}.cut #talk,.cut #chip{opacity:0;pointer-events:none}
+#talk span{flex:1;text-wrap:pretty}
+#talk i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font-style:normal;font-size:14px;line-height:21px;text-align:center}
+#talk[data-mood=good]{border-left-color:#59ffe0}#talk[data-mood=bad]{border-left-color:#ff5a3a}
+#talk.pop{animation:talk .28s cubic-bezier(.2,1.5,.4,1)}
+@keyframes talk{from{transform:translateY(-8px) scale(.97);opacity:.2}}
+#lesson{position:fixed;z-index:2;display:flex;flex-direction:column;gap:8px;padding:10px 14px calc(var(--sb) + 10px);background:rgba(14,8,18,.95);border-top:2px solid var(--gold);overflow:auto}
+@media (min-aspect-ratio:1/1){#lesson{border:2px solid var(--gold);border-radius:12px;padding:12px 14px}}
+#lesson .lt{display:flex;align-items:center;gap:10px}
+#l-name{font:22px var(--brush);color:var(--gold);white-space:nowrap}
+#l-dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+#l-dots s{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--gold)}#l-dots s.on{background:var(--gold)}
+#l-quit{flex:none;white-space:nowrap;min-height:34px;padding:2px 12px;font-size:13px}
+#l-text{flex:1 0 auto;font:700 15px/1.6 var(--mincho);text-wrap:pretty}
+#lesson[data-mode=ask] #l-text{color:#8fe8ff}#lesson[data-mode=miss] #l-text{color:#ffa08a}#lesson[data-mode=ok] #l-text{color:#ffe08a}
+#lesson .lb{display:flex;gap:8px;justify-content:flex-end}#lesson .lb button{flex:1;max-width:230px}
+#l-next{background:linear-gradient(#d0451f,#86150a);border-color:#ffd58a}
+#term{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(6,2,10,.6);padding:20px}
+#term>div{width:min(360px,100%);background:#1c1018;border:2px solid var(--gold);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+#term b{font:28px var(--brush);color:var(--gold);font-weight:400}#term p{font:700 15px/1.7 var(--mincho)}
+</style>
+<button id="talk" hidden><span></span><i>？</i></button>
+<div id="lesson" hidden>
+  <div class="lt"><b id="l-name"></b><div id="l-dots"></div><button id="l-quit">やめる</button></div>
+  <p id="l-text" aria-live="polite"></p>
+  <div class="lb"><button id="l-hint">ヒント</button><button id="l-again">もう一度</button><button id="l-next">つぎへ</button></div>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(var(--st) + 16px) 16px calc(var(--sb) + 20px);background:rgba(8,4,12,.86)}
+.sheet>.inner{margin:auto 0;width:min(440px,100%);display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center}
+#title{background:radial-gradient(ellipse at 50% 30%,rgba(150,30,10,.55),rgba(10,4,14,.93) 65%)}
+h1{font:clamp(56px,17vw,92px) var(--brush);font-weight:400;line-height:1.05;color:var(--paper);text-shadow:0 0 18px #ff5a20,0 0 50px #c01800,4px 5px 0 #1a0503;animation:stampin .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampin{from{transform:scale(2.2);opacity:0}}
+.pick{display:flex;gap:8px;align-items:center}
+.pick>span{width:4.2em;font-size:13px;color:var(--gold);text-align:left;flex:none}
+.pick button{flex:1;padding:6px 4px}
+.pick button[aria-pressed="true"]{background:linear-gradient(#b8321a,#7a1408);border-color:#ffd58a;box-shadow:0 0 14px rgba(255,120,40,.6)}
+.go{font:30px var(--brush);min-height:62px;background:linear-gradient(#d0451f,#86150a);border-color:#ffd58a}
+.big{display:flex;align-items:center;justify-content:center;gap:14px;min-height:56px;background:linear-gradient(#1f5f8a,#0d2c48);border-color:#7ad0ff}.big b{font:26px var(--brush);font-weight:400}.big small{font-size:12px;color:#bfe4ff}
+.note{font-size:12px;color:#c9b8c8;line-height:1.7}
+</style>
+<section id="title" class="sheet">
+  <div class="inner">
+    <h1>奥義将棋</h1>
+    <div class="pick"><span>相手</span><button data-opt="level" data-val="easy">やさしい</button><button data-opt="level" data-val="mid">ふつう</button><button data-opt="level" data-val="hard">つよい</button></div>
+    <div class="pick"><span>手番</span><button data-opt="human" data-val="0">先手</button><button data-opt="human" data-val="1">後手</button></div>
+    <div class="pick"><span>アシスト</span><button data-opt="assist" data-val="0">なし</button><button data-opt="assist" data-val="1">控えめ</button><button data-opt="assist" data-val="2">しっかり</button></div>
+    <div class="pick"><span>演出</span><button data-opt="short" data-val="false">たっぷり</button><button data-opt="short" data-val="true">短め</button></div>
+    <div class="pick"><span>実況</span><button data-opt="talk" data-val="0">なし</button><button data-opt="talk" data-val="1">文字</button><button data-opt="talk" data-val="2">文字と声</button></div>
+    <button id="start" class="go">開戦</button>
+    <button id="resume" hidden>つづきから</button>
+    <button id="t-dojo" class="big"><b>道場</b><small id="t-dojo-n"></small></button>
+    <div class="pick"><button id="t-book">奥義帳(囲いと必殺技)</button><button id="t-last" hidden>前の対局をふり返る</button></div>
+    <p class="note">水色の矢印はおすすめの手、色つきの矢印は囲いへの一手、赤い印は危ない駒です。<br>演出中に画面を押すと、早送りや省略ができます。</p>
+    <!--PUB_NOTE-->
+  </div>
+</section>
+
+<style>
+#book>.inner{width:min(760px,100%)}
+h2{font:36px var(--brush);font-weight:400;color:var(--gold)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{position:relative;border:1.5px solid var(--c);border-radius:12px;padding:8px;background:rgba(30,18,30,.8);display:flex;flex-direction:column;gap:6px}
+.card canvas{width:100%;aspect-ratio:1;border-radius:6px}
+.card h3{font:20px var(--brush);font-weight:400;color:var(--c)}
+.card .row{display:flex;gap:6px}
+.card button{flex:1;font-size:12px;padding:4px;min-height:36px}
+.card.tech{grid-template-columns:none}
+.card.tech canvas{width:52px;height:52px;aspect-ratio:auto;margin:0 auto}
+.card.tech .row{flex-direction:column}
+.card.tech .evo{background:linear-gradient(#b8321a,#7a1408);border-color:#ffd58a}
+.card.tech button{flex:none;font-size:13px;min-height:40px}
+.card .info{font-size:11px;text-align:left;color:#e8dcc8;display:flex;flex-direction:column;gap:2px}.card .info p{display:flex;justify-content:space-between;letter-spacing:.05em;color:var(--c)}.card .info span{color:#c9b8c8;letter-spacing:0}.card .info small{line-height:1.55;font-size:11.5px;margin-top:2px}
+.seal{position:absolute;top:4px;right:4px;font:14px var(--brush);background:#b3261b;border:1px solid #ffd58a;border-radius:4px;padding:2px 5px;transform:rotate(8deg)}
+</style>
+<section id="book" class="sheet" hidden>
+  <div class="inner">
+    <h2>奥義帳</h2>
+    <div class="pick"><button data-tab="castle">囲い</button><button data-tab="tech">駒の技</button></div>
+    <p class="note">▶ を押すと必殺技を試せます。対局中に「目指す」を押すと、組み方を矢印で案内します。<br>駒の配置は先手から見た図です。</p>
+    <div id="cards"></div>
+    <button id="b-close">閉じる</button>
+  </div>
+</section>
+
+<style>
+#result{background:rgba(8,4,12,.55)}
+#result-kanji{font:clamp(70px,22vw,130px) var(--brush);animation:stampin .6s cubic-bezier(.2,1.6,.4,1) both}
+#result[data-win="win"] #result-kanji{color:#ffe08a;text-shadow:0 0 20px #ff7a10,0 0 60px #c02000,4px 5px 0 #3a0a00}
+#result[data-win="lose"] #result-kanji{color:#c6ccf0;text-shadow:0 0 30px #27307a,4px 5px 0 #05060f}
+#result-sub{font-size:16px}
+</style>
+<section id="result" class="sheet" hidden>
+  <div class="inner">
+    <div id="result-kanji"></div>
+    <p id="result-sub"></p>
+    <button id="r-report" class="big"><b>ふり返る</b><small>勝負の分かれ目を見る</small></button>
+    <button id="r-again" class="go">もう一局</button>
+    <button id="r-look">盤を見る</button>
+    <button id="r-title">最初の画面へ</button>
+  </div>
+</section>
+<section id="menu" class="sheet" hidden>
+  <div class="inner">
+    <button id="m-back">対局に戻る</button>
+    <button id="m-dojo">道場で用語や手筋を学ぶ</button>
+    <button id="m-resign">投了する</button>
+    <button id="m-title">最初の画面へ(対局は保存されます)</button>
+  </div>
+</section>
+
+<style>
+#sit,#report,#dojo,#book{background:rgba(9,5,13,.965)}
+#sit .inner,#report .inner,#dojo .inner{text-align:left;margin:0 auto}
+@media (min-width:900px) and (min-height:600px){#talk{font-size:17px;padding:8px 14px}#l-text{font-size:17px}#lesson{font-size:17px}}
+#sit-verdict{font:34px var(--brush);font-weight:400;text-align:center;color:var(--paper)}#sit-verdict[data-side=me]{color:#7ad0ff}#sit-verdict[data-side=foe]{color:#ff8a70}
+#sit-phase{align-self:center;border:1.5px solid var(--gold);border-radius:20px;padding:2px 14px;font:700 13px var(--mincho);color:var(--gold)}
+.factor{display:flex;flex-direction:column;gap:5px}.fh{display:flex;align-items:center;gap:8px}.fh b{font:700 15px var(--mincho)}
+.fbar{height:12px;border-radius:6px;background:linear-gradient(90deg,#ff8a5a,#8c1408);overflow:hidden;border:1px solid var(--gold)}.fbar i{display:block;height:100%;background:linear-gradient(90deg,#0b3d80,#5cc4ff);border-right:3px solid #fff4da}
+.factor p,.box p,.rcard p,.yougo p{font-size:13.5px;line-height:1.65;color:#e8dcc8}
+.tm{min-height:28px;padding:1px 10px;font-size:12.5px;border-radius:16px}
+.box,.rcard,.yougo{background:rgba(30,18,30,.85);border:1.5px solid rgba(224,183,106,.5);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.box>b,.rcard>b{font:700 15px var(--mincho);color:var(--gold)}.box.cy{border-color:#59ffe0}.box.cy>b{color:#8ff5e4}#sit-move{font:26px var(--brush)}
+.rcard.good{border-color:#59ffe0}.rcard.bad{border-color:#ff7a5a}.rcard .better{color:#9ff5e8}.rcard button{font-size:13px;min-height:36px}
+#rep-kanji{font:52px var(--brush);text-align:center;line-height:1.1}#report[data-win=win] #rep-kanji{color:#ffe08a}#report[data-win=lose] #rep-kanji{color:#c6ccf0}
+#rep-sub{text-align:center;font-size:13px;color:#e8dcc8}#rep-graph{width:100%;height:120px;border:1.5px solid rgba(224,183,106,.6);border-radius:8px;touch-action:pan-y;cursor:pointer;background:#140a14}
+#rep-board{width:100%;max-width:360px;align-self:center;border-radius:4px}
+.rnav{display:flex;align-items:center;gap:8px}.rnav b{flex:1;text-align:center;font:700 14px var(--mincho)}#rep-say{font-size:13.5px;line-height:1.6;min-height:3.2em;text-align:center;color:#ffe9c0}
+h3{font:20px var(--brush);font-weight:400;color:var(--gold)}
+#dojo-tabs{display:flex;gap:6px}#dojo-tabs button{flex:1;padding:4px 2px}#dojo-tabs button[aria-pressed=true]{background:linear-gradient(#b8321a,#7a1408);border-color:#ffd58a}
+#dojo-list{display:flex;flex-direction:column;gap:9px}.les{position:relative;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 14px;background:rgba(30,18,30,.85)}.les em{font:24px var(--brush);color:var(--gold);width:1.2em;text-align:center}.les span{display:flex;flex-direction:column;gap:2px}.les b{font:700 17px var(--mincho)}.les small{font-size:12.5px;color:#d8c8d4;font-weight:400}.les .seal{font-style:normal}
+.yougo b{font:700 16px var(--mincho);color:var(--paper)}.yougo button{font-size:12.5px;min-height:32px;padding:3px 12px}
+</style>
+<section id="sit" class="sheet" hidden><div class="inner">
+  <span id="sit-phase"></span><div id="sit-verdict"></div><div id="sit-factors" style="display:flex;flex-direction:column;gap:14px"></div>
+  <div class="box"><b>考えるヒント</b><p id="sit-advice"></p><div id="sit-term"></div></div>
+  <div class="box cy" id="sit-why"><b>おすすめの手</b><span id="sit-move"></span><p id="sit-reason"></p><button id="sit-show">盤で見る</button></div>
+  <button id="sit-close" class="go">対局に戻る</button>
+  <p class="note">青があなた、赤が相手です。形勢はこのゲームのCPUが計算した目安です。</p>
+</div></section>
+<section id="report" class="sheet" hidden><div class="inner">
+  <div id="rep-kanji"></div><p id="rep-sub"></p><h3>形勢の流れ</h3><canvas id="rep-graph"></canvas>
+  <canvas id="rep-board"></canvas><div class="rnav"><button id="rep-prev" aria-label="前の手">◀</button><b id="rep-ply"></b><button id="rep-next" aria-label="次の手">▶</button></div><p id="rep-say"></p>
+  <h3>この一局のポイント</h3><div id="rep-cards" style="display:flex;flex-direction:column;gap:10px"></div>
+  <h3>次に意識すること</h3><div id="rep-tips" style="display:flex;flex-direction:column;gap:10px"></div>
+  <button id="rep-close" class="go">もどる</button>
+</div></section>
+<section id="dojo" class="sheet" hidden><div class="inner">
+  <h2 style="text-align:center">道場</h2><div id="dojo-tabs"></div><div id="dojo-list"></div><button id="dojo-close">もどる</button>
+</div></section>
+<div id="term" hidden><div><b id="term-name"></b><p id="term-text"></p><button id="term-go">道場で盤を見ながら学ぶ</button><button id="term-close">とじる</button></div></div>
+
+<script id="core">
+/*CORE*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
