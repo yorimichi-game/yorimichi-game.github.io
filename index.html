@@ -11,14 +11,14 @@
   gtag('js', new Date());
 </script>
 <title>ゲーム部の部室｜よりみち自作ゲーム部</title>
-<meta name="description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
+<meta name="description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「完熟戦線」「一生つんどく」「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
 <link rel="canonical" href="https://yorimichi-game.github.io/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="よりみち自作ゲーム部">
 <meta property="og:title" content="ゲーム部の部室｜よりみち自作ゲーム部">
-<meta property="og:description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
+<meta property="og:description" content="よりみち自作ゲーム部の部室です。つくったゲームを、インストールなしで、ブラウザですぐ遊べます。「完熟戦線」「一生つんどく」「デッドライン8600」「アンストッパブル・CX」「まちかど宅配便」を公開中。">
 <meta property="og:url" content="https://yorimichi-game.github.io/">
 <meta property="og:image" content="https://yorimichi-game.github.io/img/og-bushitsu.jpg">
 <meta property="og:image:width" content="1200">
@@ -191,6 +191,8 @@ main{margin-left:var(--side);padding:20px 34px 48px;max-width:1500px}
 .machikado .logo img{position:static;display:block;width:43cqw;height:auto}
 .hoshi .logo{left:4cqw;top:3.400cqw;font:400 12.400cqw/1 "Mochiy Pop One",sans-serif;color:#fff;-webkit-text-stroke:2.300cqw #23263f;filter:drop-shadow(0 .9cqw 0 #23263f);transform:rotate(-3deg)}
 .hoshi .logo span{color:#ffd23f}
+.kanjuku .logo{left:2.400cqw;top:1.800cqw}
+.kanjuku .logo img{position:static;display:block;width:35cqw;height:auto}
 .tsundoku .logo{left:3cqw;top:2.400cqw}
 .tsundoku .logo img{position:static;display:block;width:50cqw;height:auto}
 .mount .logo{left:4cqw;top:3cqw}
@@ -268,6 +270,11 @@ const SHOW_OWN=false; // 保存先がないあいだ、自分の1票だけの数
    url がないものは COMING SOON です。画面写真は img/ に 16:9 で置き、shots に書いた順に流れます。
    ロゴの見た目は、上の「ロゴ」のCSSに id の名前で書きます。絵のロゴは img/ に置いて logoImg に名前を書きます。 */
 const GAMES=[
+ {id:'kanjuku',title:'完熟戦線',logoImg:'kanjuku-logo.webp',date:'2026-12-25',url:'https://yorimichi-game.github.io/kanjuku/',
+  shots:['kanjuku-1.webp','kanjuku-2.webp','kanjuku-3.webp','kanjuku-4.webp','kanjuku-5.webp'],
+  desc:'スーパーを舞台に、トマト祭りとオレンジ祭りが果物を投げ合う、最大20対20の1人称視点の対戦ゲーム。',
+  more:['1発当たればダウン。5分間で、多くダウンを取った組の勝ちです。相手と味方はコンピューターで、5対5から20対20まで選べます。投げ方は、オーバースロー、曲がるサイドスロー、低く伸びるサブマリン、伏せ投げの4種類。しゃがんだり、匍匐前進で棚のかげに隠れたりもできます。','当たった場所は果汁で染まり、棚の商品も落ちます。やられると派手に吹っ飛び、台車で運ばれて噴水へ。そこから復活です。'],
+  facts:[['操作','PCはWASDとマウス、スマホは横向きで画面のボタン'],['時間','1試合5分'],['動作','3Dの重いゲームです。動きが重いときは、設定の画質を「軽い」にしてください'],['音','BGMと効果音が出ます']]},
  {id:'tsundoku',title:'一生つんどく',logoImg:'tsundoku-logo.webp',date:'2026-12-24',url:'https://yorimichi-game.github.io/tsundoku/',
   shots:['tsundoku-1.webp','tsundoku-2.webp','tsundoku-3.webp','tsundoku-4.webp','tsundoku-5.webp'],
   desc:'本をずらしながら積み上げるバランスゲーム。積むほど、図書館から天の川銀河まで上っていく。',

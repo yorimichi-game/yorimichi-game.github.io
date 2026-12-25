@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><!-- アクセス計測（Googleタグマネージャー）。更新するときに消さない -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTRQRHVG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<title>完熟戦線</title>
+<meta name="description" content="スーパーを舞台に、トマト祭りとオレンジ祭りが果物を投げ合う、最大20対20の1人称視点の3Dゲーム。1発当たればダウン。スマホでもパソコンでも、インストールなしで遊べます。">
+<link rel="canonical" href="https://yorimichi-game.github.io/kanjuku/">
+<meta property="og:title" content="完熟戦線">
+<meta property="og:description" content="スーパーを舞台に、トマト祭りとオレンジ祭りが果物を投げ合う、最大20対20の1人称視点の3Dゲーム。1発当たればダウン。スマホでもパソコンでも、インストールなしで遊べます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="よりみち自作ゲーム部">
+<meta property="og:url" content="https://yorimichi-game.github.io/kanjuku/">
+<meta property="og:image" content="https://yorimichi-game.github.io/kanjuku/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Potta+One&family=Yusei+Magic&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="ui/logo.webp"><link rel="preload" as="image" href="ui/shelf.webp">
+<link rel="stylesheet" href="css/ui.css?v=d6d0a357">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+</head><body>
+<div id="app">
+<div id="gl"></div>
+
+<div id="hud" hidden>
+ <div id="score"><img src="ui/tomato.webp" alt="トマト組"><b id="sT">0</b><span id="clock">5:00</span><b id="sO">0</b><img src="ui/orange.webp" alt="オレンジ組"></div>
+ <div id="x"><i></i><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/></svg></div>
+ <div id="types"></div><div id="bag"><div id="pips"></div><div id="num">10</div></div><div id="feed"></div><div id="tip" hidden></div><div id="msg"></div><div id="flash"></div>
+</div>
+<div id="pad" hidden><div id="stick"><i></i></div>
+ <button id="bT"><span>投げる</span></button><button id="bK" class="st"><span>投げ方</span></button><button id="bC" class="st"><i></i><span>しゃがむ</span></button><button id="bP" class="st"><i></i><span>伏せる</span></button><button id="bJ" class="st"><i></i><span>とぶ</span></button><button id="bE" class="st" hidden><span>補給</span></button>
+</div>
+<button id="gear" hidden aria-label="ひと休みと設定"><i></i><span>設定</span></button>
+
+<!-- はじめの画面：売り場の棚 -->
+<div id="menu">
+ <p id="ga">Googleアナリティクスで計測しています。<a href="https://yorimichi-game.github.io/#analytics" target="_blank" rel="noopener">くわしく</a></p>
+ <div id="left">
+  <h1><img id="logo" src="ui/logo.webp" alt="完熟戦線　投げ放題"></h1>
+  <div id="acts">
+   <button id="go" disabled><svg viewBox="0 0 400 220" aria-hidden="true"></svg><b>開戦！</b><small>はじめる</small></button>
+   <div id="load"><i id="bar"></i><span id="lt">読みこみ中 0%</span></div>
+   <button id="hb" class="mini fly"><em>投げ方</em><span>と操作</span></button>
+   <button id="ob" class="mini rec"><em>設定</em><span>画質・音</span></button>
+  </div>
+ </div>
+ <div id="shelf"><img src="ui/shelf.webp" alt="">
+  <span class="nob" style="--y:128;--h:280">どっち？</span><span class="nob" style="--y:530;--h:200">何人で？</span><span class="nob" style="--y:842;--h:200">強さは？</span>
+  <div id="team" role="group" aria-label="組"><button data-v="0" style="--x:34;--y:114;--w:562;--h:396"><b>トマト組</b></button><button data-v="1" style="--x:604;--y:114;--w:562;--h:396"><b>オレンジ組</b></button></div>
+  <div id="num_" role="group" aria-label="人数"><button data-v="0" style="--x:40;--y:516;--w:280;--h:312"><b>試し投げ</b></button><button data-v="5" style="--x:320;--y:516;--w:280;--h:312"><b>5対5</b></button><button data-v="10" style="--x:600;--y:516;--w:280;--h:312"><b>10対10</b></button><button data-v="20" style="--x:880;--y:516;--w:280;--h:312"><b>20対20</b></button></div>
+  <div id="lv" role="group" aria-label="相手の強さ"><button data-v="easy" style="--x:42;--y:834;--w:370;--h:244"><b>やさしい</b></button><button data-v="mid" style="--x:415;--y:834;--w:370;--h:244"><b>ふつう</b></button><button data-v="hard" style="--x:788;--y:834;--w:370;--h:244"><b>つよい</b></button></div>
+ </div>
+</div>
+
+<!-- ひと休み・設定・結果：レシート -->
+<div id="pause" class="veil" hidden>
+ <div class="paper"><div id="slip">
+  <p class="shop">スーパーよりみち</p><h2 id="pt">ひと休み</h2><p id="when"></p>
+  <div id="sets">
+   <div class="ln"><span>画質</span><i></i><span class="pick" id="ql"><button data-v="0">軽い</button><button data-v="1">ふつう</button><button data-v="2">きれい</button></span></div>
+   <div class="ln" data-step="se"><span>視点の速さ</span><i></i></div>
+   <div class="ln" data-step="fv"><span>視野の広さ</span><i></i></div>
+   <div class="ln" data-step="fx"><span>効果音</span><i></i></div>
+   <div class="ln" data-step="mu"><span>音楽</span><i></i></div>
+   <div class="ln"><span>軌道の目安</span><i></i><span class="pick" id="gd"><button data-v="true">出す</button><button data-v="false">出さない</button></span></div>
+   <div class="ln" id="fsl" hidden><span>全画面</span><i></i><span class="pick" id="fs"><button data-v="true">する</button><button data-v="false">しない</button></span></div>
+  </div>
+  <div id="res" hidden></div>
+  <div class="code" aria-hidden="true"></div>
+  <p id="snd">楽器の音 FluidR3 GM（CC BY 3.0）</p>
+ </div><div id="stamp" hidden></div></div>
+ <div class="side"><button id="rs" class="seal">つづける</button><button id="lb" class="tagb">ボタンの配置と大きさ</button><button id="cl" class="tagb">店を掃除する</button><button id="qt" class="tagb">はじめの画面へ</button></div>
+</div>
+
+<!-- ボタンと表示の配置：棚割りの紙と値札 -->
+<div id="edit" hidden><div id="hds"></div>
+ <div id="tool"><p id="eh"></p>
+  <div id="es"><b id="en"></b><div class="step"><button id="em" aria-label="小さくする">−</button><output id="eo">100%</output><button id="ep" aria-label="大きくする">＋</button></div><button id="e1">元の位置と大きさに戻す</button></div>
+  <div id="ef"><button id="ea">全部戻す</button><button id="ex">できた！</button></div></div>
+</div>
+
+<!-- 操作と投げ方：特売チラシ -->
+<div id="how" class="veil" hidden><div id="flyer">
+ <header><h2>投げ方<b>4</b>種 大放出</h2><p>1発当てればダウン。<br>5分で多く倒した組の勝ち</p><button id="hc" aria-label="閉じる">閉じる</button></header>
+ <div id="goods"></div><div id="ops"></div>
+</div></div>
+</div>
+<script type="module" src="js/main.js?v=2c604064"></script>
+</body></html>

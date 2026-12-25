@@ -8,7 +8,7 @@
 
 ## ゲームの置き場所
 
-「デッドライン8600」は、このリポジトリの `deadline8600/` に入っています（ https://yorimichi-game.github.io/deadline8600/ ）。「一生つんどく」は `tsundoku/` に入っています（ https://yorimichi-game.github.io/tsundoku/ ）。ほかのゲームは、それぞれのリポジトリにあります。
+「デッドライン8600」は、このリポジトリの `deadline8600/` に入っています（ https://yorimichi-game.github.io/deadline8600/ ）。「一生つんどく」は `tsundoku/` に入っています（ https://yorimichi-game.github.io/tsundoku/ ）。「完熟戦線」は `kanjuku/` に入っています（ https://yorimichi-game.github.io/kanjuku/ ）。ほかのゲームは、それぞれのリポジトリにあります。
 
 ## プレイ動画
 
