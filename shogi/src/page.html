@@ -5,7 +5,7 @@
 <!--PUB_HEAD-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>奥義将棋</title>
-<meta name="claude:search" content="奥義将棋は、成り・囲い・王手・詰みで必殺技のような演出が出る将棋ゲームです。香車は地面をえぐって突進し、角は電撃、飛車はレーザーになって走り、取った駒は画面の外まで弾き飛びます。CPUと対局でき、囲いの完成まであと何手かを光で案内するアシストと、形勢ゲージがあります。和風の墨と炎に、アニメ風のカットインを重ねた見た目です。初心者向けに、一手の意味を伝える実況、形勢の理由がわかる戦況、対局後のふり返り、用語・手筋・詰み・戦法を盤で学べる道場があります。">
+<meta name="claude:search" content="奥義将棋は、成り・囲い・王手・詰みで必殺技のような演出が出る将棋ゲームです。香車は地面をえぐって突進し、角は電撃、飛車はレーザーになって走り、取った駒は画面の外まで弾き飛びます。CPUと対局でき、囲いの完成まであと何手かを光で案内するアシストと、形勢ゲージがあります。和風の墨と炎に、アニメ風のカットインを重ねた見た目です。詰め将棋アドベンチャーは、囲いの主が待つ10の国を旅する全100ステージです。初心者向けに、一手の意味を伝える実況、形勢の理由がわかる戦況、対局後のふり返り、用語・手筋・詰み・戦法を盤で学べる道場があります。">
 <style>
 /*FONTS*/
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gold:#e0b76a;--paper:#fff4da;--ink:#120a10;
@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid #6ad0ff;outline-offset:2px}
 
 <style>
 #talk{position:fixed;z-index:1;display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;font:700 14px/1.45 var(--mincho);background:rgba(14,8,18,.9);border:1.5px solid rgba(224,183,106,.7);border-left:6px solid var(--gold);border-radius:8px;min-height:0;transform:none}
-#talk,#chip{transition:opacity .15s}.cut #talk,.cut #chip{opacity:0;pointer-events:none}
+#talk,#chip,#lesson{transition:opacity .15s}.cut #talk,.cut #chip,.cut #lesson{opacity:0;pointer-events:none}
 #talk span{flex:1;text-wrap:pretty}
 #talk i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font-style:normal;font-size:14px;line-height:21px;text-align:center}
 #talk[data-mood=good]{border-left-color:#59ffe0}#talk[data-mood=bad]{border-left-color:#ff5a3a}
@@ -101,20 +101,83 @@ h1{font:clamp(56px,17vw,92px) var(--brush);font-weight:400;line-height:1.05;colo
 .note{font-size:12px;color:#c9b8c8;line-height:1.7}
 </style>
 <section id="title" class="sheet">
-  <div class="inner">
+  <div class="inner home">
     <h1>奥義将棋</h1>
+    <div class="gates">
+      <button id="t-match" class="gate"><canvas></canvas><b>普通の将棋</b><small id="t-match-n"></small></button>
+      <button id="t-quest" class="gate"><canvas></canvas><b>詰め将棋<br>アドベンチャー</b><small id="t-quest-n"></small></button>
+      <button id="t-dojo" class="gate"><canvas></canvas><b>道場</b><small id="t-dojo-n"></small></button>
+    </div>
+    <div class="pick"><button id="t-book">奥義帳(囲いと必殺技)</button><button id="t-last" hidden>前の対局をふり返る</button></div>
+    <!--PUB_NOTE-->
+  </div>
+</section>
+<section id="setup" class="sheet" hidden>
+  <div class="inner">
+    <h2>普通の将棋</h2>
+    <button id="resume" class="go" hidden>つづきから</button>
     <div class="pick"><span>相手</span><button data-opt="level" data-val="easy">やさしい</button><button data-opt="level" data-val="mid">ふつう</button><button data-opt="level" data-val="hard">つよい</button></div>
     <div class="pick"><span>手番</span><button data-opt="human" data-val="0">先手</button><button data-opt="human" data-val="1">後手</button></div>
     <div class="pick"><span>アシスト</span><button data-opt="assist" data-val="0">なし</button><button data-opt="assist" data-val="1">控えめ</button><button data-opt="assist" data-val="2">しっかり</button></div>
     <div class="pick"><span>演出</span><button data-opt="short" data-val="false">たっぷり</button><button data-opt="short" data-val="true">短め</button></div>
     <div class="pick"><span>実況</span><button data-opt="talk" data-val="0">なし</button><button data-opt="talk" data-val="1">文字</button><button data-opt="talk" data-val="2">文字と声</button></div>
     <button id="start" class="go">開戦</button>
-    <button id="resume" hidden>つづきから</button>
-    <button id="t-dojo" class="big"><b>道場</b><small id="t-dojo-n"></small></button>
-    <div class="pick"><button id="t-book">奥義帳(囲いと必殺技)</button><button id="t-last" hidden>前の対局をふり返る</button></div>
+    <button id="s-back">もどる</button>
     <p class="note">水色の矢印はおすすめの手、色つきの矢印は囲いへの一手、赤い印は危ない駒です。<br>演出中に画面を押すと、早送りや省略ができます。</p>
-    <!--PUB_NOTE-->
   </div>
+</section>
+
+<style>
+#title .home{gap:16px}
+.gates{display:flex;flex-direction:column;gap:12px}
+.gate{position:relative;height:clamp(96px,17vh,140px);padding:0;border:2px solid #e8c070;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #2a0f08,0 6px 18px rgba(0,0,0,.6);text-align:left}
+.gate canvas{position:absolute;inset:0;width:100%;height:100%}
+.gate::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,3,10,.86),rgba(8,3,10,.5) 45%,transparent 72%)}
+.gate b,.gate small{position:absolute;left:18px;z-index:1;text-shadow:0 2px 0 #12060a,0 0 12px #12060a}
+.gate b{font:400 clamp(25px,7.4vw,32px)/1.14 var(--brush);bottom:36px;color:#fff6e0}
+.gate small{font:700 13px var(--mincho);bottom:13px;color:#ffe2a0}
+@media (min-width:820px) and (min-height:560px){.sheet>.home{width:min(1020px,94vw)}.gates{flex-direction:row}.gate{flex:1;height:min(46vh,380px)}.gate::after{background:linear-gradient(0deg,rgba(8,3,10,.92),rgba(8,3,10,.45) 34%,transparent 62%)}.gate b{font-size:31px}#title .pick{width:min(520px,100%);margin:0 auto}}
+@media (max-height:520px){.gates{flex-direction:row}.gate{flex:1;height:44vh;min-width:0}.gate b{font-size:22px;left:12px}.gate small{left:12px;font-size:11px}.sheet>.home{width:min(820px,96vw)}#title h1{font-size:44px}.gate::after{background:linear-gradient(0deg,rgba(8,3,10,.92),rgba(8,3,10,.45) 40%,transparent 70%)}}
+
+/* 詰め将棋アドベンチャーの地図 */
+#quest{position:fixed;inset:0;z-index:3;background:#0b0710}
+#q-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+#q-scroll::-webkit-scrollbar{display:none}
+#q-map{position:relative;overflow:hidden}
+.land{position:absolute;left:0;right:0;overflow:hidden}
+.land>canvas{position:absolute;left:0;top:0}
+.land .bg{width:100%;height:100%}
+.land.far .bg{filter:brightness(.3) saturate(.55)}
+.land .boss{filter:none;pointer-events:none}
+.land.far .boss{filter:brightness(.08) drop-shadow(0 0 7px var(--c))}
+.land.won .boss{filter:brightness(.62) saturate(.7)}
+.all .land.won .boss{filter:none}
+.q-seal{position:absolute;transform:translate(-50%,-50%) rotate(-9deg);font:34px var(--brush);color:#fff4da;background:#b3261b;border:2px solid #ffd58a;border-radius:6px;padding:3px 12px;box-shadow:0 3px 10px #000a;pointer-events:none}
+.q-name{position:absolute;left:10px;writing-mode:vertical-rl;font:21px/1.1 var(--brush);letter-spacing:.08em;color:#2a0c04;background:linear-gradient(90deg,#fff4d0,#f0d090);border:2px solid #7a3a10;outline:1px solid #e8c070;padding:12px 6px;box-shadow:0 4px 10px #0009;pointer-events:none}
+.q-name i{font:700 12px var(--mincho);font-style:normal;margin-top:10px;letter-spacing:0;color:#8a3a08;text-combine-upright:all}
+.land.far .q-name{filter:brightness(.55)}
+.q-node{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;min-height:0;width:52px;height:52px;border-radius:10px}
+.q-node canvas{width:100%;height:100%;display:block}
+.q-node.big{width:74px;height:74px}
+.q-node:active{transform:translate(-50%,-50%) scale(.92)}
+.q-node.now canvas{animation:qnow 1s ease-in-out infinite alternate}
+@keyframes qnow{to{filter:brightness(1.18) drop-shadow(0 0 9px #fff2a0)}}
+.q-node.no{animation:qno .3s}
+@keyframes qno{25%{margin-left:-6px}75%{margin-left:6px}}
+#q-token{position:absolute;width:64px;height:64px;margin:-86px 0 0 -32px;pointer-events:none;z-index:2;filter:drop-shadow(0 9px 5px rgba(0,0,0,.55))}
+#q-token.idle{animation:qhop 1.1s ease-in-out infinite}
+@keyframes qhop{50%{transform:translateY(-9px)}}
+#q-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#q-bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 8px) 10px 8px;pointer-events:none}
+#q-bar button{pointer-events:auto;min-height:44px}
+#q-bar span{margin-left:auto;font:700 16px var(--mincho);background:rgba(14,8,18,.86);border:1.5px solid #e8c070;border-radius:20px;padding:6px 16px;color:#fff0c8;white-space:nowrap}
+#q-bar span b{font:400 23px var(--brush);color:#ffd86a;margin-right:2px}
+@media (min-width:820px){.q-name{left:26px;font-size:28px}.q-node{width:58px;height:58px}.q-node.big{width:86px;height:86px}#q-token{width:74px;height:74px;margin:-98px 0 0 -37px}}
+</style>
+<section id="quest" hidden>
+  <div id="q-scroll"><div id="q-map"></div></div>
+  <canvas id="q-fx"></canvas>
+  <div id="q-bar"><button id="q-back">もどる</button><span id="q-n"></span></div>
 </section>
 
 <style>

@@ -1,3 +1,5 @@
 dist/
 font/fontsource-*/
 __pycache__/
+tsume/*.txt
+tsume/gen

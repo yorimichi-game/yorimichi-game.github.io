@@ -835,6 +835,8 @@ const FX = (() => {
   return {
     BRUSH, rand, clamp, easeOut, easeIn, back, dot, add, shake, burst, ring, flash, ink, slash, lightning, pillar, stamp, halves, shatter, cutin, skip, update, draw, petals, slashLine, poly,
     hitstop, dim, drawDim, slow, scaleTime, zoom, applyCam, quake, hop, dust, rocks, sparks, trench, crater, focus, streaks, star, invert, screenCut, screenBreak, glassCrack, tornado, beam, seal, serpent, wings, spr, at, FLING, DUST, WOOD,
+    // 必殺技の絵を、小さな枠に描く(はじめの画面用)
+    motif: (g, id, w, h, k, c1, c2, t) => { const o = [W, H, U]; W = w; H = h; U = w / 9; g.save(); MOTIF[id](g, k, c1, c2, t); g.restore(); [W, H, U] = o; },
     setCanvas: c => { canvas = c; }, get now() { return now; }, get U() { return U; }, get W() { return W; }, get H() { return H; }, reduced,
     resize: (w, h, u) => { W = w; H = h; U = u; },
     clear: () => { list = []; parts = []; timers.length = 0; quakes = []; cam = dark = null; freeze = slowT = 0; if (cut) cut.done(); },

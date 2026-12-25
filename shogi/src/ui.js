@@ -16,8 +16,8 @@
   };
   const CPU_PLANS = ['yagura', 'mino', 'anaguma', 'furianaguma', 'takamino', 'ginkan', 'funagakoi', 'kinmusou', 'gangi'];
 
-  let store = { settings: { level: 'mid', human: 0, assist: 2, muted: false, short: false, talk: 1 }, found: {}, learn: {}, save: null, last: null };
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) store = { ...store, ...s, settings: { ...store.settings, ...s.settings }, found: s.found || {}, learn: s.learn || {} }; } catch (e) {}
+  let store = { settings: { level: 'mid', human: 0, assist: 2, muted: false, short: false, talk: 1 }, found: {}, learn: {}, quest: { c: {} }, save: null, last: null };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) store = { ...store, ...s, settings: { ...store.settings, ...s.settings }, found: s.found || {}, learn: s.learn || {}, quest: s.quest && s.quest.c ? s.quest : { c: {} } }; } catch (e) {}
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 
   let G = null;          // 対局
@@ -174,6 +174,7 @@
     const rect = side === viewSide() ? L.handMine : L.handFoe;
     const types = [7, 6, 5, 4, 3, 2, 1];
     const pos = G.pos;
+    if (side && G.lesson && G.lesson.q) return [];
     const have = types.filter(t => pos.h[side][t] > 0);
     const size = L.cw * 0.96;
     return have.map((t, i) => {
@@ -270,6 +271,7 @@
   }
   function judgeEnd() {
     const pos = G.pos;
+    if (G.lesson && G.lesson.q && pos.turn === 0) return null; // 詰め将棋では、攻め方の手がなくなっても終わりにしない
     if (!pos.hasLegal()) return (G.over = { winner: 1 - pos.turn, why: 'mate' });
     const key = G.keys[G.keys.length - 1];
     const seen = [];
@@ -663,7 +665,7 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
 
   /* ---------- 操作 ---------- */
   const myTurn = () => G && !G.over && !G.busy && !demo && G.pos.turn === G.human && !anyOpen() && (!G.lesson || G.lesson.input);
-  const commit = m => (G.lesson ? lessonTry(m) : playMove(m));
+  const commit = m => (G.lesson ? (G.lesson.q ? tsumeTry(m) : lessonTry(m)) : playMove(m));
   function select(from) {
     const moves = G.pos.legal().filter(m => (m & 127) === from);
     sel = { from, moves, info: new Map(), t0: clock };
@@ -748,6 +750,7 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
   const embers = Array.from({ length: 34 }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
   function background() {
     const { W, H } = L;
+    if (G && G.lesson && G.lesson.q) { ctx.drawImage(landBack(G.lesson.land), -20, -20, W + 40, H + 40); return; }
     const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) * 0.6);
     g.addColorStop(0, '#241823'); g.addColorStop(1, '#0b0710');
     ctx.fillStyle = g; ctx.fillRect(-40, -40, W + 80, H + 80);
@@ -930,8 +933,8 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
     const k = G.marks; if (!k || G.busy || chooser) return; if (k.until && clock > k.until) { G.marks = null; return; }
     const a = k.until ? clamp((k.until - clock) * 2) : 1;
     for (const m of k.list) {
-      if (m.ring != null) { const [x, y] = center(m.ring); ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(clock * 1.4); for (const [w, c] of [[6, 'rgba(10,4,12,.65)'], [3, k.color]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash([L.cw * 0.32, L.cw * 0.17]); ctx.beginPath(); ctx.arc(0, 0, L.cw * (0.52 + 0.04 * Math.sin(clock * 6)), 0, TAU); ctx.stroke(); } ctx.restore(); }
-      else { const p = m.from, st = center(m.from), en = center(m.to), kn = G.pos.b[p] && (G.pos.b[p] & 15) === 3; flowArrow(kn ? [st, [en[0], st[1] + (en[1] - st[1]) * 0.55], en] : [st, en], k.color, L.cw * 0.1, a); }
+      if (m.ring != null) { const [x, y] = m.ring >= 81 ? handPoint(G.human, m.ring - 80) : center(m.ring); ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(clock * 1.4); for (const [w, c] of [[6, 'rgba(10,4,12,.65)'], [3, k.color]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash([L.cw * 0.32, L.cw * 0.17]); ctx.beginPath(); ctx.arc(0, 0, L.cw * (0.52 + 0.04 * Math.sin(clock * 6)), 0, TAU); ctx.stroke(); } ctx.restore(); }
+      else { const p = m.from, st = p >= 81 ? handPoint(G.human, p - 80) : center(p), en = center(m.to), kn = G.pos.b[p] && (G.pos.b[p] & 15) === 3; flowArrow(kn ? [st, [en[0], st[1] + (en[1] - st[1]) * 0.55], en] : [st, en], k.color, L.cw * 0.1, a); }
     }
   }
 
@@ -999,6 +1002,7 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
 
   function hands(position) {
     for (let side = 0; side < 2; side++) {
+      if (side && G && G.lesson && G.lesson.q) continue;
       const r = side === viewSide() ? L.handMine : L.handFoe;
       ctx.fillStyle = 'rgba(122,78,34,.34)'; ctx.strokeStyle = side === viewSide() ? 'rgba(90,190,255,.5)' : 'rgba(255,100,80,.5)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill(); ctx.stroke();
@@ -1075,7 +1079,7 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
       if (G && !demo) selection();
       hands(position);
       pieces(position);
-      if (G && !demo) { assistOver(); drawMarks(); }
+      if (G && !demo) { assistOver(); drawMarks(); drawWhy(); }
       FX.drawDim(ctx);
       moving();
     }
@@ -1087,16 +1091,24 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
   }
 
   /* ---------- メニューと演出帳 ---------- */
-  const sheets = ['title', 'book', 'result', 'menu', 'sit', 'report', 'dojo'];
+  const sheets = ['title', 'setup', 'quest', 'book', 'result', 'menu', 'sit', 'report', 'dojo'];
   const anyOpen = () => !$('term').hidden || sheets.some(id => !$(id).hidden);
   function show(id) { sheets.forEach(s => { $(s).hidden = s !== id; }); }
   function hideSheets() { sheets.forEach(s => { $(s).hidden = true; }); $('hud').hidden = false; }
 
   function openTitle() {
-    talkOff(); $('t-last').hidden = !store.last; const nl = DOJO.LESSONS.filter(l => store.learn[l.id]).length; $('t-dojo-n').textContent = nl ? `${nl} / ${DOJO.LESSONS.length} 会得` : '用語・手筋・詰み・戦法';
-    $('resume').hidden = !(store.save && store.save.moves.length);
+    talkOff(); $('t-last').hidden = !store.last; const nl = DOJO.LESSONS.filter(l => store.learn[l.id]).length, nq = Object.keys(store.quest.c).length, half = !!(store.save && store.save.moves.length);
+    $('t-dojo-n').textContent = nl ? `${nl} / ${DOJO.LESSONS.length} 会得` : '用語・手筋・戦法を学ぶ'; $('t-quest-n').textContent = nq ? (nq >= 100 ? '全100ステージ 制覇' : `ステージ ${qNext()} / 100`) : '全100ステージ'; $('t-match-n').textContent = half ? '対局の途中です' : 'コンピューターと対局';
+    $('resume').hidden = !half; $('start').textContent = half ? '新しく対局' : '開戦';
     syncOptions();
-    show('title'); $('hud').hidden = true; $('chip').hidden = true;
+    show('title'); $('hud').hidden = true; $('chip').hidden = true; paintGates();
+  }
+  // 入り口の絵
+  function paintGates() {
+    const at = (id, f) => { const c = $(id).querySelector('canvas'), w = c.clientWidth, h = c.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2); if (!w) return; c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.scale(d, d); f(g, w, h, w > h * 1.6); };
+    at('t-match', (g, w, h, wide) => { g.fillStyle = '#12050a'; g.fillRect(0, 0, w, h); g.save(); if (wide) { g.translate(w * 0.34, -h * 0.26); FX.motif(g, 'ryu', w * 0.72, h * 1.9, 0.6, '#ffb02e', '#a51608', 1.2); } else { g.translate(0, -h * 0.05); FX.motif(g, 'ryu', w, h * 1.05, 0.6, '#ffb02e', '#a51608', 1.2); } g.restore(); });
+    at('t-quest', (g, w, h, wide) => { const i = Math.min(9, ((qNext() - 1) / 10) | 0), H = wide ? w * 1.25 : h * 1.7; g.save(); g.translate(0, wide ? -H * 0.075 : -h * 0.05); QUEST.paint(g, i, w, H, true); const S = Math.min(w, H * 0.62); QUEST.boss(g, i, wide ? w * 0.72 : w / 2, H * 0.2, S * (wide ? 0.3 : 0.4), 0.6, 2); g.restore(); });
+    at('t-dojo', (g, w, h, wide) => QUEST.dojo(g, w, h, wide, (t, s, z) => sprite(t, s, z)));
   }
   function syncOptions() {
     const s = store.settings;
@@ -1110,6 +1122,8 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
     store.settings[k] = k === 'level' ? v : k === 'short' ? v === 'true' : +v;
     persist(); syncOptions(); SND.unlock(); SND.clack(); if (k === 'talk' && +v === 2) voice('実況を声でお伝えします。');
   }));
+  $('t-match').addEventListener('click', () => { SND.unlock(); SND.select(); show('setup'); });
+  $('s-back').addEventListener('click', openTitle);
   $('start').addEventListener('click', () => { SND.unlock(); newGame(store.settings); });
   $('resume').addEventListener('click', () => {
     SND.unlock();
@@ -1140,10 +1154,12 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
   $('btn-menu').addEventListener('click', () => { if (FX.busy) FX.skip(); show('menu'); });
   $('m-back').addEventListener('click', () => show(null));
   $('m-title').addEventListener('click', () => { gen++; restartWorker(); FX.clear(); openTitle(); });
-  $('m-resign').addEventListener('click', () => {
-    if (!G || G.over || G.busy) return;
+  // 相手の手や演出の途中で押されたら、終わるのを待ってから動く
+  const whenIdle = f => { if (!G) return; if (G.busy && !G.over) { if (FX.busy) FX.skip(); setTimeout(() => { if (!$('menu').hidden) whenIdle(f); }, 120); } else f(); };
+  $('m-resign').addEventListener('click', () => whenIdle(() => {
+    if (G.over) return;
     show(null); gen++; restartWorker(); G.thinking = false; G.over = { winner: 1 - G.human, why: 'resign' }; finale(G.over);
-  });
+  }));
   $('r-again').addEventListener('click', () => { newGame(store.settings); });
   $('r-title').addEventListener('click', () => { openTitle(); });
   $('r-look').addEventListener('click', () => show(null));
@@ -1248,14 +1264,14 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
   function closeDojo() { if (dojoBack === 'game' && G && !G.stub) { show(null); $('hud').hidden = false; updateChip(); } else openTitle(); }
   $('dojo-close').addEventListener('click', closeDojo);
   $('t-dojo').addEventListener('click', () => { SND.unlock(); G = null; dojoScroll = 0; openDojo('title'); });
-  $('m-dojo').addEventListener('click', () => { if (!G || (G.busy && !G.over)) return; dojoScroll = 0; openDojo('game'); });
+  $('m-dojo').addEventListener('click', () => whenIdle(() => { dojoScroll = 0; openDojo('game'); }));
 
   function startLesson(id, back) {
     if (G && G.busy && !G.over && !G.lesson) return; SND.unlock(); const def = DOJO.BY[id]; count('dojo', { lesson: id }); if (!G || !G.lesson) { stash = G && !G.stub ? G : null; lessonBack = back || null; }
     gen++; restartWorker(); FX.clear(); bumps.clear(); rep = null; sel = chooser = anim = drag = demo = settle = null; pend = []; quietAt = introEnd = 0; fast = false;
     G = { pos: DOJO.pos(DOJO.START), human: 0, level: 'easy', hist: [], over: null, busy: false, cpuPlan: null, cpuIdx: 0, target: null, targetIdx: 0, lastMove: 0, score: 0, shown: 0.5, hint: 0, plan: null, danger: [], barriers: new Map(), celebrated: new Set([1, 2, 3, 4, 6, 7].flatMap(t => ['0p' + t, '1p' + t])), keys: [], checks: [], said: new Set(), prev: null, phase: 0, log: [], evals: {}, marks: null,
       lesson: { def, i: -1, input: false, miss: 0, castle: null } };
-    hideSheets(); $('term').hidden = true; $('hud').hidden = true; $('chip').hidden = true; $('talk').hidden = true; $('lesson').hidden = false; $('l-name').textContent = def.name; layout(); nextStep();
+    hideSheets(); $('term').hidden = true; $('hud').hidden = true; $('chip').hidden = true; $('talk').hidden = true; $('lesson').hidden = false; $('l-name').textContent = def.name; $('l-quit').textContent = 'やめる'; $('l-hint').textContent = 'ヒント'; layout(); nextStep();
   }
   function endLesson(go) {
     gen++; FX.clear(); bumps.clear(); sel = chooser = anim = settle = null; $('lesson').hidden = true; const back = lessonBack; G = stash; stash = null; layout();
@@ -1277,7 +1293,7 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
     if (my !== gen) return;
   }
   const mates = p => p.legal().filter(m => { const u = p.make(m), r = p.inCheck(1 - G.human) && !p.hasLegal(); p.unmake(u); return r; });
-  const lessonWants = c => { const s = G.lesson.def.steps[G.lesson.i]; if (s.mate) { const w = c.filter(m => lesJudge(m).ok); return w[0] || c[1]; } const a = s.ans.split(' ').map(DOJO.move); return c.find(m => a.includes(m)) || c[0]; };
+  const lessonWants = c => { if (G.lesson.q) { const w = c.filter(m => TSUME.judge(G.pos, m, G.lesson.left).ok); return w.length === 2 ? w.find(m => m >> 14) : null; } const s = G.lesson.def.steps[G.lesson.i]; if (s.mate) { const w = c.filter(m => lesJudge(m).ok); return w[0] || c[1]; } const a = s.ans.split(' ').map(DOJO.move); return c.find(m => a.includes(m)) || c[0]; };
   // 指した手が正解か。ちがうときは、その理由
   function lesJudge(m) {
     const Q = G.lesson, s = Q.def.steps[Q.i]; if (!s.mate) return { ok: s.ans.split(' ').map(DOJO.move).includes(m), text: s.miss || 'おしい！ もう一度考えてみましょう。' };
@@ -1299,10 +1315,135 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
     const Q = G.lesson, first = !store.learn[Q.def.id]; store.learn[Q.def.id] = true; persist(); G.marks = null; const n = DOJO.LESSONS.indexOf(Q.def), nx = DOJO.LESSONS[n + 1];
     FX.stamp('会得', L.W / 2, L.by + L.ch * 4.5, L.cw * 2.6, '#ffe9a8', '#a02010', 2.2); FX.focus(L.W / 2, L.by + L.ch * 4.5, 0.4, '#ffe9c0', 0.5, 3); SND.fanfare(); FX.sparks(L.W / 2, L.by + L.ch * 4.5, 40);
     lesText(first ? `「${Q.def.name}」を会得しました！` : 'おつかれさまでした！', 'ok'); lesButtons({ again: true, next: nx && !lessonBack ? `つぎ：${nx.name}` : 'もどる' }); Q.next = nx && !lessonBack ? nx.id : null; Q.done = true; }
-  $('l-next').addEventListener('click', () => { const Q = G && G.lesson; if (!Q || G.busy) return; SND.unlock(); SND.select(); if (Q.done) { if (Q.next) { dojoTab = DOJO.BY[Q.next].cat; startLesson(Q.next); } else endLesson(); } else nextStep(); });
-  $('l-again').addEventListener('click', () => { if (G && G.lesson) startLesson(G.lesson.def.id); });
-  $('l-hint').addEventListener('click', () => { const Q = G && G.lesson; if (!Q || !Q.input) return; const s = Q.def.steps[Q.i]; if (s.mate) { const w = Q.left > 1 ? DOJO.marks(s.hint) : [{ ring: (mates(G.pos)[0] >> 7) & 127 }]; lesMarks(w); } else lesMarks(s.hint); SND.select(); });
-  $('l-quit').addEventListener('click', () => { if (G && G.lesson) endLesson(); });
+  $('l-next').addEventListener('click', () => { const Q = G && G.lesson; if (!Q || G.busy) return; SND.unlock(); SND.select(); if (Q.q) return tsumeNext(); if (Q.done) { if (Q.next) { dojoTab = DOJO.BY[Q.next].cat; startLesson(Q.next); } else endLesson(); } else nextStep(); });
+  $('l-again').addEventListener('click', () => { if (G && G.lesson && G.lesson.q) return tsumeAgain(); if (G && G.lesson) startLesson(G.lesson.def.id); });
+  $('l-hint').addEventListener('click', () => { const Q = G && G.lesson; if (!Q || !Q.input) return; if (Q.q) return tsumeHint(); const s = Q.def.steps[Q.i]; if (s.mate) { const w = Q.left > 1 ? DOJO.marks(s.hint) : [{ ring: (mates(G.pos)[0] >> 7) & 127 }]; lesMarks(w); } else lesMarks(s.hint); SND.select(); });
+  $('l-quit').addEventListener('click', () => { if (G && G.lesson) { if (G.lesson.q) openQuest(); else endLesson(); } });
+
+  /* ================= 詰め将棋アドベンチャー ================= */
+  // 一枚の歩が、国をわたるごとに強くなり、さいごは玉になる
+  const TRAVEL = [1, 2, 3, 4, 5, 6, 7, 14, 15, 8];
+  const qNext = () => { for (let n = 1; n <= 100; n++) if (!store.quest.c[n]) return n; return 101; };
+  const qLand = n => Math.min(9, ((n - 1) / 10) | 0);
+  let back = null; // 対局中のうしろの絵
+  function landBack(i) { const { W, H } = L, k = i + '/' + W + '/' + H; if (!back || back.k !== k) { const c = document.createElement('canvas'), z = Math.min(1, 1100 / Math.max(W, H)); c.width = W * z; c.height = H * z; const g = c.getContext('2d'); g.scale(z, z); QUEST.paint(g, i, W, H, true); g.fillStyle = 'rgba(8,3,12,.5)'; g.fillRect(0, 0, W, H); back = c; c.k = k; } return back; }
+
+  let map = null, walkId = 0;
+  const KNUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  function buildMap() {
+    const W = window.innerWidth, vh = window.innerHeight, H = Math.round(Math.max(vh * 0.98, W < vh ? 660 : 740)), box = $('q-map'); if (map) map.io.disconnect(); box.textContent = ''; box.style.height = H * 10 + 'px';
+    map = { W, H, lands: [], nodes: [], dots: [], io: null };
+    map.io = new IntersectionObserver(es => { for (const e of es) { const l = map.lands[+e.target.dataset.i]; l.seen = e.isIntersecting; if (e.isIntersecting) paintLand(l); else { l.bg.width = l.bg.height = 1; l.done = false; } } }, { root: $('q-scroll'), rootMargin: '45% 0px' });
+    for (let i = 9; i >= 0; i--) {
+      const el = document.createElement('div'), L0 = QUEST.LANDS[i]; el.className = 'land'; el.dataset.i = i; el.style.cssText = `top:${(9 - i) * H}px;height:${H}px;--c:${L0.c}`;
+      const bg = document.createElement('canvas'), bs = document.createElement('canvas'); bg.className = 'bg'; bs.className = 'boss'; const S = Math.min(W, H * 0.62), z = Math.round(S * 1.2); bs.style.cssText = `width:${z}px;height:${z}px;left:${(W - z) / 2}px;top:${H * 0.2 - z / 2}px`; el.append(bg, bs);
+      const nm = document.createElement('div'); nm.className = 'q-name'; nm.style.top = H * 0.1 + 'px'; nm.textContent = L0.name; const st = document.createElement('i'); nm.append(st); el.append(nm);
+      const l = map.lands[i] = { i, el, bg, bs, S, z, st, seen: false, done: false };
+      for (let k = 0; k < 10; k++) { const n = i * 10 + k + 1, [x, y] = QUEST.spot(i, k, W, H), b = document.createElement('button'), c = document.createElement('canvas'); b.className = 'q-node' + (k === 9 ? ' big' : ''); b.style.left = x + 'px'; b.style.top = y + 'px'; b.append(c); b.onclick = () => tapNode(n); el.append(b); map.nodes[n] = { b, c, state: -1 }; }
+      box.append(el); map.io.observe(el);
+    }
+    const tk = document.createElement('canvas'); tk.id = 'q-token'; tk.width = tk.height = 150; box.append(tk); map.token = tk;
+  }
+  function paintLand(l) { if (l.done) return; l.done = true; const { W, H } = map, d = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (W * H))); l.bg.width = W * d; l.bg.height = H * d; const g = l.bg.getContext('2d'); g.scale(d, d); QUEST.paint(g, l.i, W, H); drawBoss(l, 0.6); }
+  function drawBoss(l, t) { const d = Math.min(window.devicePixelRatio || 1, 1.5), c = l.bs, w = Math.round(l.z * d); if (c.width !== w) c.width = c.height = w; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, w); g.setTransform(d, 0, 0, d, 0, 0); QUEST.boss(g, l.i, l.z / 2, l.z / 2, l.S * 0.42, t, l.mood); }
+  function syncMap(now) {
+    const at = Math.min(now, 100); let stars = 0, done = 0;
+    for (let n = 1; n <= 100; n++) { const N = map.nodes[n], v = store.quest.c[n] || 0, s = v || (n === now ? 1 : 0); if (v) done++; if (v === 3) stars++; N.b.classList.toggle('now', n === now); N.b.setAttribute('aria-label', `ステージ${n}${v ? ' クリア' : n > now ? ' まだ行けません' : ''}`); if (N.state !== s) { N.state = s; N.c.width = N.c.height = n % 10 ? 112 : 172; QUEST.node(N.c, String(n), s, n % 10 === 0, QUEST.LANDS[qLand(n)].c, BRUSH); } }
+    for (const l of map.lands) { const won = !!store.quest.c[l.i * 10 + 10], far = l.i > qLand(at); l.el.classList.toggle('far', far); l.el.classList.toggle('won', won); l.mood = far ? 0 : won ? 2 : 1; let k = 0; for (let n = 1; n <= 10; n++) if (store.quest.c[l.i * 10 + n] === 3) k++; l.st.textContent = k ? '★' + k : ''; if (l.done) drawBoss(l, 0.6); const old = l.el.querySelector('.q-seal'); if (won && !old) { const q = document.createElement('div'); q.className = 'q-seal'; q.textContent = '撃破'; q.style.left = map.W / 2 + 'px'; q.style.top = map.H * 0.27 + 'px'; l.el.append(q); } else if (!won && old) old.remove(); }
+    $('q-map').classList.toggle('all', done === 100); if (done === 100) for (const l of map.lands) l.mood = 1; // 全部詰ましたら、主たちがまた動き出す
+    $('q-n').innerHTML = `<b>${done}</b> / 100${stars ? `　★ ${stars}` : ''}`;
+  }
+  const nodeAt = n => { const i = qLand(n), [x, y] = QUEST.spot(i, (n - 1) % 10, map.W, map.H); return [x, (9 - i) * map.H + y]; };
+  function setToken(x, y, type) { const c = map.token; c.style.left = x + 'px'; c.style.top = y + 'px'; if (type && map.tt !== type) { map.tt = type; const g = c.getContext('2d'); g.clearRect(0, 0, 150, 150); g.drawImage(sprite(type, 0, 150), 0, 0, 150, 150); } }
+  const lookAt = y => { $('q-scroll').scrollTop = y - window.innerHeight * 0.56; };
+  function openQuest(walk) {
+    gen++; FX.clear(); G = null; sel = chooser = anim = drag = settle = null; bumps.clear(); $('lesson').hidden = true; $('hud').hidden = true; $('chip').hidden = true; talkOff(); layout();
+    show('quest'); if (!map || map.W !== window.innerWidth || Math.abs(map.vh - window.innerHeight) > 90) { buildMap(); map.vh = window.innerHeight; }
+    const now = qNext(), n = Math.min(now, 100), my = ++walkId, from = walk && walk !== n ? walk : 0; syncMap(now); const [x, y] = nodeAt(from || n); map.tt = 0; setToken(x, y, TRAVEL[qLand(n)]); map.token.className = from ? '' : 'idle'; lookAt(y);
+    if (from) walkTo(from, n, my); if (!map.run) { map.run = true; map.last = 0; requestAnimationFrame(mapFrame); }
+  }
+  // 駒が道をはねて進む
+  function walkTo(a, b, my) {
+    const P = [nodeAt(a)]; if (qLand(a) !== qLand(b)) { const i = qLand(b), y = (9 - i) * map.H + map.H; P.push([map.W / 2, y - map.H * 0.03]); } P.push(nodeAt(b)); const l = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), all = l.reduce((x, y) => x + y, 0), hops = Math.max(3, Math.round(all / 58)), T = Math.min(3000, 420 + all * 3); let t0 = 0, hop = 0;
+    const step = ts => { if (my !== walkId || $('quest').hidden) return; t0 = t0 || ts; const k = clamp((ts - t0) / T); let d = k * all, i = 0; while (i < l.length - 1 && d > l[i]) d -= l[i++]; const q = l[i] ? clamp(d / l[i]) : 1, x = lerp(P[i][0], P[i + 1][0], q), y = lerp(P[i][1], P[i + 1][1], q), h = k * hops; setToken(x, y - Math.abs(Math.sin(h * Math.PI)) * 26); lookAt(y); if (Math.floor(h) !== hop) { hop = Math.floor(h); SND.clack(); } if (k < 1) requestAnimationFrame(step); else { map.token.className = 'idle'; SND.shimmer(); } };
+    setTimeout(() => requestAnimationFrame(step), 420);
+  }
+  function mapFrame(ts) {
+    if ($('quest').hidden) { map.run = false; return; } requestAnimationFrame(mapFrame); if (ts - map.last < 40) return; const dt = Math.min(0.1, (ts - (map.last || ts)) / 1000); map.last = ts;
+    const sc = $('q-scroll').scrollTop, vh = window.innerHeight, c = $('q-fx'); for (const l of map.lands) if (l.done && l.mood === 1) { const y = (9 - l.i) * map.H + map.H * 0.2; if (y > sc - l.z && y < sc + vh + l.z) drawBoss(l, ts / 1000); }
+    if (c.width !== map.W || c.height !== vh) { c.width = map.W; c.height = vh; } const i = 9 - clamp(Math.floor((sc + vh * 0.5) / map.H), 0, 9); if (map.di !== i) { map.di = i; map.dots = []; } if (!FX.reduced) QUEST.drift(c.getContext('2d'), map.W, vh, QUEST.LANDS[i].fx, map.dots, dt, ts / 1000);
+  }
+  function tapNode(n) { SND.unlock(); if (n > qNext()) { SND.bounce(); const b = map.nodes[n].b; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } SND.select(); startStage(n); }
+  $('t-quest').addEventListener('click', () => { SND.unlock(); SND.select(); openQuest(); });
+  $('q-back').addEventListener('click', () => { SND.select(); walkId++; openTitle(); });
+
+  async function startStage(n) {
+    const d = TSUME.DATA[n - 1]; if (!d) return; count('tsume', { stage: n }); walkId++; gen++; FX.clear(); sel = chooser = anim = drag = demo = settle = null; pend = []; quietAt = introEnd = 0; fast = false; bumps.clear(); const my = gen, land = qLand(n), boss = n % 10 === 0, c = CASTLE.BY_ID[QUEST.LANDS[land].castle];
+    G = { pos: new E.Pos(), human: 0, level: 'easy', hist: [], over: null, busy: true, cpuPlan: null, cpuIdx: 0, target: null, targetIdx: 0, lastMove: 0, score: 0, shown: 0.5, hint: 0, plan: null, danger: [], barriers: new Map(), celebrated: new Set([1, 2, 3, 4, 6, 7].flatMap(t => ['0p' + t, '1p' + t])), keys: [], checks: [], said: new Set(), prev: null, phase: 0, log: [], evals: {}, marks: null,
+      lesson: { q: n, d, land, boss, castle: null, def: { steps: [] }, left: d[1], input: false, used: false, hint: 0, miss: 0 } };
+    hideSheets(); $('hud').hidden = true; $('chip').hidden = true; $('talk').hidden = true; $('lesson').hidden = false; $('l-name').textContent = `第${n}問`; $('l-quit').textContent = '地図'; lesText('', ''); lesButtons({}); layout();
+    if (boss) { SND.whoosh(0, 1.3); SND.riff(land); await FX.cutin({ text: c.name, motif: c.id, color: c.color, color2: c.color2, edge: FOE, dur: 2.3, sprite: sprite(8, 1, L.cw * 3), onHit: () => { SND.explosion(1.2); SND.hitChord(); } }); if (my !== gen) return; }
+    tsumeSet();
+  }
+  const say = (t, mode) => { lesText(t, mode); if (store.settings.talk > 1) voice(t); };
+  const tsumeDots = () => { const Q = G.lesson; $('l-dots').innerHTML = Array.from({ length: Q.d[1] }, (_, i) => `<s class="${i < Q.d[1] - Q.left ? 'on' : ''}"></s>`).join(''); };
+  function tsumeAsk() { const Q = G.lesson; Q.input = true; tsumeDots(); $('l-hint').textContent = ['ヒント', 'もう一つ', '答えを見る'][Q.hint]; lesButtons({ hint: true, again: Q.left < Q.d[1] }); }
+  function tsumeSet() {
+    const Q = G.lesson; Q.left = Q.d[1]; Q.hint = 0; G.pos = TSUME.load(Q.d[0]); G.over = null; G.busy = false; G.hist = []; G.checks = []; G.lastMove = 0; G.marks = G.why = null; G.keys = [G.pos.key()]; G.barriers.clear(); if (Q.boss) syncBarriers(false); bumps.clear();
+    for (let q = 0; q < 81; q++) if (G.pos.b[q]) bumps.set(q, { t0: clock + 0.04 + ((q * 7) % 11) * 0.025, h: 4, fall: true }); SND.clack(); FX.at(0.24, () => SND.dodo(2));
+    const n = Q.q, c = CASTLE.BY_ID[QUEST.LANDS[Q.land].castle]; say(n === 1 ? '1手詰です。王手をかけて、玉の逃げ道をなくしましょう。' : Q.boss ? `${c.name}をくずしましょう。${Q.d[1]}手詰です。` : Q.d[1] === 3 && n < 34 ? '3手詰です。自分、相手、自分の順に指します。' : `${Q.d[1]}手詰です。`, 'ask'); tsumeAsk();
+  }
+  const calm = async my => { while (my === gen && (clock < quietAt || FX.busy)) await wait(50); return my === gen; };
+  const MISS = { taken: 'その駒は、取られてしまいます。', escape: '玉に逃げられます。', block: '間に駒を入れられます。' };
+  async function tsumeTry(m) {
+    const Q = G.lesson, my = gen, r = TSUME.judge(G.pos, m, Q.left); sel = null; G.marks = null;
+    if (r.why === 'nocheck') { SND.bounce(); FX.ring(...center((m >> 7) & 127), L.cw * 0.8, '#ff6a50', 0.35); FX.shake(4); say('王手になっていません。', 'miss'); return; }
+    Q.input = false; lesButtons({});
+    if (!r.ok) { // 指してみせて、玉方がどう受けるかを見てから、もどす
+      Q.used = true; Q.miss++; const keep = G.pos.clone(), n = G.hist.length, lm = G.lastMove; if (!(await tsumePlay(m, my))) return; const mk = { from: r.reply & 127, to: (r.reply >> 7) & 127 }; say(MISS[r.why], 'miss'); await playMove(r.reply); if (my !== gen) return; if (mk.from < 81) G.marks = { list: [mk], color: '#ff6a4a' }; else G.marks = { list: [{ ring: mk.to }], color: '#ff6a4a' }; if (!(await calm(my))) return; await wait(1250); if (my !== gen) return;
+      rewind(keep, n, lm); say(Q.miss > 1 && !Q.hint ? '困ったら、ヒントを押してください。' : `もう一度。あと${Q.left}手です。`, 'ask'); tsumeAsk(); return;
+    }
+    if (!(await tsumePlay(m, my))) return; if (r.mate) return tsumeClear(my);
+    await wait(240); if (my !== gen) return; await playMove(r.reply); if (!(await calm(my))) return; Q.left = r.left; Q.hint = 0; say(Q.left === 1 ? 'とどめの一手です。' : `あと${Q.left}手です。`, 'ask'); tsumeAsk();
+  }
+  async function tsumePlay(m, my) { const Q = G.lesson; await playMove(m); if (my !== gen) return false; if (Q.boss) { const { gone } = syncBarriers(false); for (const b of gone) { const r = rectOf(b.c, b.side); FX.shatter(r, b.c.color); SND.shatter(); FX.shake(10); FX.stamp('崩', r.x + r.w / 2, r.y + r.h / 2, L.cw * 1.6, '#ff8a70', '#240402', 0.9); } } return calm(my); }
+  function rewind(p, n, lm) { const now = G.pos.b; for (let q = 0; q < 81; q++) if (p.b[q] && p.b[q] !== now[q]) bumps.set(q, { t0: clock, h: 1.4 }); G.pos = p; G.over = null; G.busy = false; G.hist.length = n; G.checks.length = n; G.keys.length = n + 1; G.lastMove = lm; G.marks = null; if (G.lesson.boss) syncBarriers(true); SND.whoosh(); FX.flash('#8fc8ff', 0.25, 0.35); }
+  function tsumeHint() {
+    const Q = G.lesson, m = TSUME.solve(G.pos, Q.left); if (!m) return; Q.used = true; SND.select(); const f = m & 127, to = (m >> 7) & 127;
+    if (Q.hint === 0) { Q.hint = 1; G.marks = { list: [{ ring: f }], color: '#ffe95a' }; say('この駒を使います。', 'ask'); } else if (Q.hint === 1) { Q.hint = 2; G.marks = { list: [{ from: f, to }, { ring: to }], color: '#ffe95a' }; say(f < 81 && m >> 14 && (G.pos.b[f] & 15) !== 5 ? 'ここに動かして、成ります。' : 'ここに指します。', 'ask'); } else return tsumeAnswer(); tsumeAsk();
+  }
+  async function tsumeAnswer() {
+    const Q = G.lesson, my = gen; Q.input = false; G.marks = null; lesButtons({}); say('手順をお見せします。', 'say');
+    while (true) { const m = TSUME.solve(G.pos, Q.left), r = TSUME.judge(G.pos, m, Q.left); if (!(await tsumePlay(m, my))) return; if (r.mate) break; await wait(300); if (my !== gen) return; await playMove(r.reply); if (!(await calm(my))) return; Q.left = r.left; tsumeDots(); await wait(260); if (my !== gen) return; }
+    G.why = { t0: clock, ...TSUME.why(G.pos) }; await wait(2300); if (my !== gen) return; tsumeSet(); say('今度は、自分で指してみましょう。', 'ask');
+  }
+  async function tsumeClear(my) {
+    const Q = G.lesson, n = Q.q, best = !Q.used, old = store.quest.c[n] || 0; Q.first = !old; Q.left = 0; tsumeDots(); store.quest.c[n] = Math.max(old, best ? 3 : 2); persist(); G.why = { t0: clock, ...TSUME.why(G.pos) };
+    if (best) { FX.stamp('一発', L.W / 2, L.by + L.ch * 7.2, L.cw * 1.7, '#fff4a8', '#c04a08', 1.3); FX.sparks(L.W / 2, L.by + L.ch * 7.2, 40); SND.fanfare(); } else SND.shimmer();
+    if (Q.boss) { await wait(1500); if (my !== gen) return; }
+    say(n <= 3 ? '詰みです！ ×は、玉が行けない場所です。' : best ? '一発で正解です！' : '詰みです！', 'ok'); lesButtons({ again: true, next: Q.boss ? 'とどめ！' : n < 100 ? 'つぎへ' : '地図へ' });
+  }
+  function tsumeAgain() { const Q = G.lesson; if (G.busy) return; if (Q.left === 0) { Q.used = false; Q.miss = 0; } tsumeSet(); }
+  async function tsumeNext() {
+    const Q = G.lesson, my = gen, n = Q.q; if (Q.left) return; if (!Q.boss) return n < 100 && n + 1 <= qNext() ? startStage(n + 1) : openQuest();
+    G.busy = true; G.why = null; lesButtons({}); lesText('', ''); const c = CASTLE.BY_ID[QUEST.LANDS[Q.land].castle], x = L.W / 2, y = L.by + L.ch * 4; SND.whoosh(0, 1.4);
+    FX.screenCut(x, y, -0.5, c.color); SND.slash(0, 1.4); FX.at(0.35, () => { FX.screenBreak(x, y); SND.glass(1.5); SND.explosion(1.6); FX.shake(30); FX.burst(x, y, { n: 90, color: ['#fff', c.color, c.color2], v1: 17 }); }); FX.stamp('撃破', x, y, L.cw * 3, '#fff4da', '#7a1408', 1.7, 0.4); await wait(2100); if (my !== gen) return;
+    if (Q.first) {
+      const a = TRAVEL[Q.land], b = TRAVEL[Math.min(9, Q.land + 1)]; if (n === 100) { SND.roar(); SND.riff(3); await FX.cutin({ text: '全局制覇', motif: 'ryu', color: '#ffd23a', color2: '#a51608', dur: 3.4, onHit: () => { SND.explosion(1.6); SND.hitChord(); SND.fanfare(); } }); }
+      else { SND.riff(Q.land); await FX.cutin({ text: NAME[b], motif: b === 14 ? 'uma' : b === 15 ? 'ryu' : null, color: '#ffd86a', color2: '#8a3a08', edge: MINE, dur: 2.2, sprite: sprite(b, 0, L.cw * 3.2), flipFrom: sprite(a, 0, L.cw * 3.2), onHit: () => { SND.explosion(1.1); SND.hitChord(); SND.fanfare(); } }); } if (my !== gen) return;
+    }
+    openQuest(n < 100 ? n : 0);
+  }
+  // なぜ詰みなのか。玉のまわりの8マスを、だれが見張っているかで示す
+  function drawWhy() {
+    const w = G.why; if (!w || G.busy || chooser) return; const t = clock - w.t0 - 0.25; if (t < 0) return; const [kx, ky] = center(w.king), u = L.cw;
+    const beam = (f, x, y, k, c) => { const [a, b] = center(f), X = lerp(a, x, k), Y = lerp(b, y, k); ctx.lineCap = 'round'; for (const [col, lw] of [['rgba(10,4,12,.55)', 0.12], [c, 0.06]]) { ctx.strokeStyle = col; ctx.lineWidth = u * lw; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(X, Y); ctx.stroke(); } };
+    w.around.forEach((q, i) => { const k = clamp((t - i * 0.09) / 0.22); if (k <= 0) return; const [x, y] = center(q.sq); ctx.save();
+      if (q.wall) { ctx.globalAlpha = 0.75 * k; ctx.strokeStyle = '#2a1408'; ctx.lineWidth = u * 0.07; ctx.setLineDash([u * 0.14, u * 0.1]); ctx.strokeRect(x - u * 0.42, y - L.ch * 0.42, u * 0.84, L.ch * 0.84); }
+      else { ctx.globalAlpha = 0.9; for (const f of q.by.slice(0, 2)) beam(f, x, y, k, '#ff8a5a'); if (k >= 1) { const s = u * 0.24 * (1 + Math.max(0, 0.6 - (t - i * 0.09 - 0.22) * 4)); for (const [c, lw] of [['#2a0404', 0.17], ['#ff3a24', 0.095]]) { ctx.strokeStyle = c; ctx.lineWidth = u * lw; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.stroke(); } } } ctx.restore(); });
+    ctx.save(); for (const f of w.by) beam(f, kx, ky, clamp(t / 0.25), '#ffe95a'); ctx.restore();
+  }
+
 
   let bookFrom = null, bookTab = 'castle', bookScroll = 0;
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { const f = bookFrom; bookTab = b.dataset.tab; bookScroll = 0; openBook(); bookFrom = f; SND.unlock(); SND.select(); }));
@@ -1449,7 +1590,8 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
   $('t-book').addEventListener('click', () => { G = null; bookScroll = 0; openBook(); });
   $('b-close').addEventListener('click', () => { if (bookFrom) show(bookFrom); else show(null); if (bookFrom === 'title') openTitle(); });
 
-  window.addEventListener('resize', () => { layout(); if (G && !G.stub && !G.lesson) updateChip(); if (rep) goPly(rep.i, rep.arrows); });
+  let resizeT = 0;
+  window.addEventListener('resize', () => { layout(); clearTimeout(resizeT); resizeT = setTimeout(() => { if (!$('quest').hidden) { if (map.W !== window.innerWidth) openQuest(); } else if (!$('title').hidden) paintGates(); }, 220); if (G && !G.stub && !G.lesson) updateChip(); if (rep) goPly(rep.i, rep.arrows); });
   const carried = window.claude?.hot?.data?.save;
   if (carried) store.save = carried;
   FX.setCanvas(cv);
@@ -1458,10 +1600,10 @@ FX.dim(0.5, 1.5); const far = L.cw * 14;
   startWorker();
   openTitle();
   requestAnimationFrame(frame);
-  (document.fonts ? Promise.all([document.fonts.load('32px "Ougi Brush"', '歩王'), document.fonts.load('700 16px "Ougi Mincho"', '歩')]) : Promise.resolve()).then(() => sprites.clear()).catch(() => {});
+  (document.fonts ? Promise.all([document.fonts.load('32px "Ougi Brush"', '歩王'), document.fonts.load('700 16px "Ougi Mincho"', '歩')]) : Promise.resolve()).then(() => { sprites.clear(); if (!$('title').hidden) paintGates(); }).catch(() => {});
 
   // 公開し直しで画面が読み込み直されても、対局を続けられるようにする
   window.claude?.hot?.snapshot?.(() => ({ save: store.save }));
   // 動作確認用
-  window.__ougi = { get G() { return G; }, get L() { return L; }, center, playMove, playTech, playEvolve, perform, newGame, store, playDemo, CASTLE, finale, promotion, castleCutin, check, startLesson, openReport, openDojo, commit, DOJO, COACH, get clock() { return clock; } };
+  window.__ougi = { get G() { return G; }, get L() { return L; }, center, playMove, playTech, playEvolve, perform, newGame, store, playDemo, CASTLE, finale, promotion, castleCutin, check, startLesson, openReport, openDojo, commit, DOJO, COACH, get clock() { return clock; }, startStage, openQuest, qNext, TSUME, QUEST };
 })();

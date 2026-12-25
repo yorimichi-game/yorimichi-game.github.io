@@ -10,8 +10,8 @@ from fontTools.ttLib import TTFont
 root = pathlib.Path(__file__).parent
 src = root / 'src'
 read = lambda n: (src / n).read_text(encoding='utf-8')
-core = '\n'.join(read(n) for n in ['engine.js', 'ai.js', 'castle.js', 'coach.js', 'lessons.js'])
-app = '\n'.join(read(n) for n in ['sound.js', 'dragon.js', 'guardian.js', 'fx.js', 'moves.js', 'ui.js'])
+core = '\n'.join(read(n) for n in ['engine.js', 'ai.js', 'castle.js', 'coach.js', 'lessons.js', 'tsume.js'])
+app = '\n'.join(read(n) for n in ['sound.js', 'dragon.js', 'guardian.js', 'quest.js', 'fx.js', 'moves.js', 'ui.js'])
 page = read('page.html')
 chars = ''.join(sorted(set(core + app + page + '0123456789')))
 
