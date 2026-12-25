@@ -2,6 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<!-- アクセス計測（Googleタグマネージャー）。更新するときに消さない -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTRQRHVG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <title>一生つんどく</title>
 <meta name="description" content="本をずらしながら積み上げるバランスゲーム。積むほど景色が、図書館から都庁、富士山、宇宙、天の川銀河まで上っていきます。スマホでもパソコンでも、インストールなしで遊べます。">
 <meta property="og:title" content="一生つんどく">
@@ -50,7 +57,8 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);m
 .opt{display:flex;gap:26px;margin-top:3px;padding-top:4px;border-top:1px solid var(--rule);font-size:15px}
 .opt button::after{content:"切";margin-left:.6em;padding:1px 5px;border:1px solid var(--rule);color:#6b6960}
 .opt button[aria-pressed=true]::after{content:"入";background:var(--ink);border-color:var(--ink);color:var(--paper)}
-@media(max-height:560px){#menu{padding:8px 20px 6px}#menu h2{display:none}.li{padding:6px 0 3px;min-height:38px}.opt{margin:0}}
+.ga{margin:7px 0 0;font:500 12px/1.5 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#6b6960}.ga a{color:inherit}
+@media(max-height:560px){.ga{margin:0}#menu{padding:8px 20px 6px}#menu h2{display:none}.li{padding:6px 0 3px;min-height:38px}.opt{margin:0}}
 </style>
 <section id="menu"><div class="in">
   <h2>もくじ</h2>
@@ -58,6 +66,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);m
   <button class="li" id="go2" data-n="第二章"><b>10冊ではみ出す</b><i></i><span id="best2"></span></button>
   <button class="li" id="demo" data-n="付録"><b>はみ出しのお手本</b><i></i><span>見る</span></button>
   <div class="opt"><button id="guide" aria-pressed="true">重心の目安</button><button id="snd" aria-pressed="true">音</button></div>
+  <p class="ga">遊ばれた回数などを、Googleアナリティクスで計測しています。<a href="https://yorimichi-game.github.io/#analytics" target="_blank" rel="noopener">くわしく</a></p>
 </div></section>
 
 <style>
@@ -120,6 +129,6 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);m
 <script src="core.js?v=af893f8e"></script>
 <script src="art.js?v=4738ac17"></script>
 <script src="sound.js?v=0e44967c"></script>
-<script src="game.js?v=9b79f092"></script>
+<script src="game.js?v=40e871ca"></script>
 </body>
 </html>

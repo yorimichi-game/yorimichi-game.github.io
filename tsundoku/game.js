@@ -55,6 +55,7 @@
   }
 
   function start(mode, plan) {
+    if (!plan && window.gtag) gtag('event', 'play_tsundoku', { mode });   // アクセス計測
     Snd.init(); Object.assign(G, { st: 'play', mode, books: [], cur: null, next: null, sub: 'hold', wait: 0.35, fall: null, pts: 0, pip: 0, bm: 0, golds: 0, maxShift: 0, dang: 0, dangTo: 0, dangJ: null, crash: null, slow: 1, plan: plan || null, ph: 0.25, labels: false });
     G.bg = home(); G.stage = 0; G.lean = 0; parts = []; texts = []; G.cur = newBook(); G.next = newBook(); G.cx = mode === 'ten' ? -30 : 0;
     Snd.level(0); Snd.music(true); Snd.page(); ui(); hint();

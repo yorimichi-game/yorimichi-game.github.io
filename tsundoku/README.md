@@ -14,6 +14,8 @@
 
 遊んだ記録は、お使いのブラウザの中にだけ保存されます。
 
+公開しているページでは、遊ばれた回数などをGoogleアナリティクスで計測しています（[くわしく](https://yorimichi-game.github.io/#analytics)）。
+
 ## 使っているもの
 
 - 崩れるときの物理計算：[Matter.js](https://brm.io/matter-js/) 0.20.0（MIT）

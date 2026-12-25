@@ -1,5 +1,13 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>デッドライン8600</title><link rel="preload" as="image" href="img/logo.webp">
+<html lang="ja"><head><meta charset="utf-8">
+<!-- アクセス計測（Googleタグマネージャー）。更新するときに消さない -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTRQRHVG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<title>デッドライン8600</title><link rel="preload" as="image" href="img/logo.webp">
 <meta name="description" content="限られた予算で装備を選び、標高8,600mを目指して架空の三つの雪山に挑む、1人称視点の登山サバイバルゲーム。スマホでもパソコンでも、インストールなしで遊べます。">
 <meta property="og:title" content="デッドライン8600">
 <meta property="og:description" content="限られた予算で装備を選び、標高8,600mを目指して架空の三つの雪山に挑む、1人称視点の登山サバイバルゲーム。スマホでもパソコンでも、インストールなしで遊べます。">
@@ -28,9 +36,10 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--warm);outline-
 #title p{margin:0 0 20px;max-width:34em;text-shadow:0 1px 10px #000b}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .btn{min-height:48px;padding:0 22px;border:0;border-radius:8px;background:var(--panel)}.btn.main{background:var(--ink);color:var(--deep);font-weight:700}.btn:hover{filter:brightness(1.15)}
+#title .ga{position:absolute;left:clamp(20px,6vw,72px);right:20px;bottom:6px;margin:0;font-size:12px;line-height:1.5}.ga a{color:inherit}
 #prog{width:min(420px,80vw);height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--warm)}
 </style>
-<div id="title" class="solid"><h1><img src="img/logo.webp" width="1500" height="790" alt="デッドライン8600"></h1><h2 id="peak">シルヴァンヌ峰</h2><p id="lead">山域を読み込んでいます…</p><div id="prog"><i></i></div><div class="row" id="start" hidden></div></div>
+<div id="title" class="solid"><h1><img src="img/logo.webp" width="1500" height="790" alt="デッドライン8600"></h1><h2 id="peak">シルヴァンヌ峰</h2><p id="lead">山域を読み込んでいます…</p><div id="prog"><i></i></div><div class="row" id="start" hidden></div><p class="ga">遊ばれた回数などを、Googleアナリティクスで計測しています。<a href="https://yorimichi-game.github.io/#analytics" target="_blank" rel="noopener">くわしく</a></p></div>
 <style>
 #hud{position:fixed;left:18px;top:14px;text-shadow:0 1px 8px #000c;pointer-events:none;line-height:1.35}#hud b{font-size:20px;font-weight:700}#hud span{display:block;font-size:15px}#wind i,#wind em{display:inline-block;font-style:normal}#wind i{font-size:21px;line-height:1;font-weight:700;width:22px;text-align:center;vertical-align:-2px}#hud .d1{color:#ffd08a;font-weight:700}#hud .d2{color:#ff8d6b;font-weight:700}#side{position:fixed;right:14px;top:64px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#side button{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:var(--panel);font-size:15px}#side button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:700}
 #vit{position:fixed;left:14px;bottom:14px;width:228px;pointer-events:none;background:#141b28a6;border-radius:10px;padding:8px 12px}#gauge div{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;font-size:14px;line-height:1.55}#gauge b{height:8px;border-radius:4px;background:#0a0e16c4;overflow:hidden}#gauge i{display:block;height:100%;background:var(--c)}#gauge [data-k=life]{--c:#e88a7d}#gauge [data-k=sta]{--c:#f3ede2}#gauge [data-k=warm]{--c:#ffb35c}#gauge [data-k=food]{--c:#c9b56a}#gauge [data-k=water]{--c:#7fc0e6}#gauge [data-k=o2]{--c:#8fdcc0}#gauge .low span{color:#ff9c80;font-weight:700}#gauge .low i{background:#ec5b3a}#cond{margin:4px 0 0;font-size:14px;line-height:1.4;color:#ffb7a0;font-weight:700}.card .btn:disabled{opacity:.42;cursor:default}.card .btn.main{background:var(--ink);color:var(--deep)}

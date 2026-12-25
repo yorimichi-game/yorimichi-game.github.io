@@ -15,6 +15,8 @@
 
 遊んだ記録は、お使いのブラウザの中にだけ保存されます。
 
+公開しているページでは、遊ばれた回数などをGoogleアナリティクスで計測しています（[くわしく](https://yorimichi-game.github.io/#analytics)）。
+
 ## 使っているもの
 
 - 3D表示：[three.js](https://threejs.org/)（MIT）
