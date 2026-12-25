@@ -241,6 +241,13 @@ export async function init(canvas, onProgress) {
   resize(); return W;
 }
 export function resize() { const w = innerWidth, h = innerHeight, a = w / h; const d = Math.min(devicePixelRatio || 1, W.lowq ? 1 : 2, Math.sqrt(2.3e6 / (w * h))); W.r.setPixelRatio(d); W.r.setSize(w, h, false); W.cam.aspect = W.rcam.aspect = a; W.cam.fov = a < 1 ? Math.min(86, 2 * Math.atan(Math.tan(.40) / a) * 57.3) : 56; W.cam.updateProjectionMatrix(); W.rcam.fov = a < 1 ? Math.min(74, 2 * Math.atan(Math.tan(.27) / a) * 57.3) : 42; W.rcam.updateProjectionMatrix(); }
+// 絵日記用：いまの場面を横長（3:2）で描いて、小さな canvas に写す。すぐあとのふつうの描画で画面は元にもどる
+export function snap(w = 330, h = 220) {
+  const r = W.r, cam = W.mode === 'rage' ? W.rcam : W.cam, sc = W.mode === 'rage' ? W.rs : W.scene, a0 = cam.aspect, f0 = cam.fov, cw = Math.min(innerWidth, innerHeight * 1.5, 600), ch = cw / 1.5, c = document.createElement('canvas'); c.width = w; c.height = h;
+  try { cam.aspect = 1.5; cam.fov = W.mode === 'rage' ? 38 : 50; cam.updateProjectionMatrix(); r.setViewport(0, 0, cw, ch); r.render(sc, cam); const g = r.domElement, d = r.getPixelRatio(); c.getContext('2d').drawImage(g, 0, g.height - ch * d, cw * d, ch * d, 0, 0, w, h); } catch (e) { return null; }
+  finally { cam.aspect = a0; cam.fov = f0; cam.updateProjectionMatrix(); r.setViewport(0, 0, innerWidth, innerHeight); }
+  return c;
+}
 export const teacher = id => TE[id];
 export function hideTeachers() { for (const k in TE) TE[k].g.visible = false; W.sil = null; W.torchOn = 0; }
 // すりガラスにうつる影

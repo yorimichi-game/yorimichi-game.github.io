@@ -1,8 +1,8 @@
 // ゲームの進行：会話・見回り・見つかる・結果
-import * as M from './world.js?v=493cec40';
+import * as M from './world.js?v=8aad5015';
 import * as A from './sound.js?v=54e4adc3';
 const { W, clamp, lerp } = M, { S } = A;
-const $ = id => document.getElementById(id), rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], chance = p => Math.random() < p;
+const $ = id => document.getElementById(id), rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], chance = p => Math.random() < p, shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const SEC = window.SECRETS, TT = window.TEACHERS, K = window.TRICKS, TOTAL = SEC.reduce((a, s) => a + s.items.length, 0);
 const RB = { mori: '森', imai: '今井', fujii: '藤井' }, IDS = ['mori', 'imai', 'fujii'];
 const SHARE_URL = 'https://yorimichi-game.github.io/shugaku/';   // Xの投稿文に付くURL
@@ -200,9 +200,9 @@ function* caughtSeq(eyes, mode) {
   } else { A.play('ringing', { vol: 1 }); t.x = 0; t.z = -.52; t.y = -.40; t.yaw = 0; t.lean = .98; t.up.rotation.x = .98; }
   t.lean = W.pullT ? .98 : .72; W.torchBy = G.who; W.torchOn = .5; W.torchAt.set(0, .5, .6); W.underOn = 2.6; t.look = [0, .10]; t.tilt = 0; yield .45; const l = speak(d.pre, { fs: 30, inside: true }); A.play('heart', { vol: 1 }); yield .7; A.play('heart', { vol: 1 }); yield Math.max(.55, l - .9); $('say').textContent = '';
   // 激怒
-  M.startRage(G.who); A.play('boom', { vol: 1 }); A.voice(d.rage[0], { vol: 1.15, at: .04 }); doFlash('255,255,255', .9, 7); const r = $('ragetext'); r.textContent = d.rage[1]; { const n = Math.max(...d.rage[1].split('\n').map(x => x.length)); r.style.fontSize = Math.min(FW * .155, FW * .90 / n, FH * .115) + 'px'; } r.hidden = false; r.classList.add('go'); if (navigator.vibrate) try { navigator.vibrate([60, 30, 400]); } catch (e) { } yield 2.75; r.hidden = true; r.classList.remove('go'); doFlash('0,0,0', 1, 1.6);
+  M.startRage(G.who); A.play('boom', { vol: 1 }); A.voice(d.rage[0], { vol: 1.15, at: .04 }); doFlash('255,255,255', .9, 7); const r = $('ragetext'); r.textContent = d.rage[1]; { const n = Math.max(...d.rage[1].split('\n').map(x => x.length)); r.style.fontSize = Math.min(FW * .155, FW * .90 / n, FH * .115) + 'px'; } r.hidden = false; r.classList.add('go'); if (navigator.vibrate) try { navigator.vibrate([60, 30, 400]); } catch (e) { } yield .7; (G.pics = {}).rage = M.snap(); yield 2.05; r.hidden = true; r.classList.remove('go'); doFlash('0,0,0', 1, 1.6);
   // 廊下で正座
-  M.startSeiza(G.who); W.lampOn = 1; W.min = G.min; $('hud').hidden = true; A.night(true, .12); yield .7; say('── 廊下で正座 ──', 27, 3.2); A.play('numb', { vol: .5 }); yield 1.9; const q = pick([['森', 'おまえの声がでかいんだよ……'], ['今井', '班長の俺の立場が……'], ['藤井', '……ぐぅ'], ['森', '足、もう感覚ない……'], ['今井', 'だから寝ようって言ったのに'], ['藤井', 'で、さっきの話の続きは？']]); bubble({ name: q[0], furi: q[1], cls: 'whis' }); for (let i = 0; i < 8; i++) { A.whisper(q[0] === '森' ? 'mori' : 'imai', .5); yield .07; } A.play('numb', { vol: .4 }); yield 1.9; bubble(null); G.skip = 1; speak(K.seiza[0], { inside: true, fs: 24 }); yield 1.6; result('seiza');
+  M.startSeiza(G.who); W.lampOn = 1; W.min = G.min; $('hud').hidden = true; A.night(true, .12); yield .7; say('── 廊下で正座 ──', 27, 3.2); A.play('numb', { vol: .5 }); yield 1.9; const q = pick([['森', 'おまえの声がでかいんだよ……'], ['今井', '班長の俺の立場が……'], ['藤井', '……ぐぅ'], ['森', '足、もう感覚ない……'], ['今井', 'だから寝ようって言ったのに'], ['藤井', 'で、さっきの話の続きは？']]); bubble({ name: q[0], furi: q[1], cls: 'whis' }); for (let i = 0; i < 8; i++) { A.whisper(q[0] === '森' ? 'mori' : 'imai', .5); yield .07; } A.play('numb', { vol: .4 }); yield 1.9; bubble(null); if (G.pics) G.pics.seiza = M.snap(); G.skip = 1; speak(K.seiza[0], { inside: true, fs: 24 }); yield 1.6; result('seiza');
 }
 function asleep() { clearVisit(); G.phase = 'sleep'; $('pad').hidden = true; $('hud').hidden = true; A.play('sleep', { vol: 1 }); G.seq = (function* () { say('すぅ……', 30, 2); yield 2.2; say('……気づいたら、朝だった', 24, 2.4); yield 1.2; A.play('morning', { vol: .8 }); yield 1.4; result('sleep'); })(); G.sw = 0; }
 function morning() { clearVisit(); G.phase = 'morning'; $('pad').hidden = true; $('hud').hidden = true; G.eye = 'open'; G.min = W.min = 1800; W.pullT = 0; G.score += 1000 * G.n; for (const k of IDS) { M.BOYS[k].upT = 1; face(k, 'sleepy', 4); } W.lampOn = 0; G.seq = (function* () { let e = 0; A.play('morning', { vol: .9 }); while (e < 1.6) { e += yield 0; W.dawn = clamp(e / 1.6); } A.play('morning', { vol: .7, at: 1.2 }); say('朝 6:00', 40, 2.4); yield 1.3; G.who = 'iwata'; setIn(true); W.torchOn = 0; W.doorSp = 26; W.doorT = 1; A.play('door_slam', { vol: .8 }); T().arm2 = -1.9; speak(K.morning[0], { inside: true, fs: 34 }); for (const k of IDS) M.BOYS[k].f.look = [0, .2]; yield 2.6; T().arm2 = undefined; bubble({ name: '森', furi: '……一睡もしてない', by: 'mori' }); yield 2.2; bubble(null); if (G.n > save.clear) { save.clear = G.n; G.unlocked = G.n < 3; } result('morning'); })(); G.sw = 0; }
@@ -210,17 +210,63 @@ function morning() { clearVisit(); G.phase = 'morning'; $('pad').hidden = true; 
 /* ---------- 結果（反省文） ---------- */
 const KN = '〇一二三四五六七八九', kan = n => n === 0 ? '〇' : n < 10 ? KN[n] : n < 20 ? '十' + (n % 10 ? KN[n % 10] : '') : n < 100 ? KN[n / 10 | 0] + '十' + (n % 10 ? KN[n % 10] : '') : n < 200 ? '百' + (n % 100 ? kan(n % 100) : '') : KN[n / 100 | 0] + '百' + (n % 100 ? kan(n % 100) : '');
 const kclock = m => { const h = Math.floor(m / 60) % 24, q = Math.floor(m % 60); return (h >= 22 ? '夜の' : h < 4 ? '深夜' : '明け方') + kan(h === 0 ? 0 : h) + '時' + (q ? kan(q) + '分' : ''); };
+/* 日記・反省文（文章は js/diary.js） */
+const DI = window.DIARY, SIGNS = { '*': 'h3', '#': 'h4' }, HORI = { yoko: 1, test: 1, form: 1, memo: 1, log: 1 };
+const inq = t => t.replace(/「/g, '『').replace(/」/g, '』');
+function pickDoc(kind) { // 同じ種類は、全部出るまで出てこない
+  const m = save.dia || (save.dia = { seen: [], bag: [] }), can = DI.docs.filter(d => d.when === kind && (!d.who || d.who === G.who) && (!d.min || (save.fails || 0) >= d.min) && (!d.pic || (d.pic === 'now' ? true : G.pics && G.pics[d.pic])));
+  let p = can.filter(d => !m.bag.includes(d.id)); if (!p.length) { const last = m.bag[m.bag.length - 1]; m.bag = m.bag.filter(id => !can.some(d => d.id === id)); p = can.filter(d => d.id !== last); }
+  const d = save.plays <= 1 && kind === 'seiza' ? can[0] : pick(p); m.bag.push(d.id); if (!m.seen.includes(d.id)) m.seen.push(d.id); store(); return d;
+}
+// 今夜聞いた話から、それだけ読んでも意味がわかるものを1つ引用する
+function quote() {
+  const L = G.got.slice(-12).map(([a, b]) => SEC[a].items[b]), full = i => (i.furi.replace(/[、。？！]+$/, '') + (/[」』]$/.test(i.furi) ? '' : '、') + i.ochi).replace(/[？！。]+$/, ''); if (!L.length) return '';
+  const g = L.filter(i => !i.dep && full(i).length <= 32); return g.length ? full(pick(g)) : pick(L).ochi.replace(/[？！。]+$/, '');
+}
+function writeDoc(doc, kind) {
+  const c = G.got.length, sec = quote(), d = D(), m = Math.max(1, Math.round(1800 - G.min)), hh = m / 60 | 0;
+  const wy = DI.why[G.why] || DI.why['目が開いていた'], ex = pick(wy.ex), kus = shuffle(DI.ku[kind].slice()), why = (G.why || '').replace('5人目', '五人目').replace('3たす5', '三たす五');
+  const v = { d: kan(G.n) + '日目', D: G.N.name, clk: kclock(G.min), CLK: clockName(G.min), t: d.name, y: d.call.replace('先生', ''), why, ex, exq: inq(ex).replace(/。$/, ''), le: pick(wy.le), hk: pick(wy.hk), ku: kus[0], ku2: kus[1], ku3: kus[2], n: kan(c), sec: inq(sec), safe: kan(G.safe), dur: hh ? kan(hh) + '時間' + (m % 60 >= 30 ? '半' : '') : kan(m) + '分', f: kan(save.fails || 1) };
+  const ok = t => { const k = t.slice(0, 2); return k === 'c:' ? c > 0 : k === '0:' ? !c : k === 's:' ? G.safe > 0 : true; }, h = $('htext'), pad = doc.paper; h.textContent = '';
+  for (const b of doc.body) {
+    const l = [].concat(b).filter(o => ok(Array.isArray(o) ? o[0] : o)); if (!l.length) continue;
+    for (let t of [].concat(pick(l))) {
+      t = t.replace(/^[c0s]:/, ''); const k = t[0]; if ('*#^>'.includes(k)) t = t.slice(1);
+      const p = document.createElement(SIGNS[k] || 'p'); if (k === '^') p.className = 'sig'; if (k === '>') p.className = 'ans'; if (pad === 'tan' && !SIGNS[k]) p.className = 'ku'; p.textContent = t.replace(/\{(\w+)\}/g, (a, q) => v[q] ?? a); h.append(p);
+    }
+  }
+  const rl = doc.r || DI.red[kind === 'seiza' ? G.who : kind]; let red = pick(rl); if (kind === 'seiza' && !/　[^　]+$/.test(red)) red += `　${v.y}`; if (!HORI[pad]) red = red.replace(/\d+/g, n => kan(+n)); { const m = red.match(/^(.*)　([^　]+)$/), e = $('hred'), b = document.createElement('span'); e.textContent = m ? m[1] + '　' : red; if (m) { b.textContent = m[2]; b.style.whiteSpace = 'nowrap'; e.append(b); } }
+  const pc = $('hpic'), src = doc.pic && (doc.pic === 'now' ? M.snap() : G.pics && G.pics[doc.pic]); pc.hidden = !src; if (src) crayon(src, pc);
+  $('hansei').className = 'p-' + pad + (HORI[pad] ? ' yo' : ''); return sec;
+}
+// 写した場面を、クレヨンで描いたような絵にする
+function crayon(src, out) {
+  const w = out.width, h = out.height, a = src.getContext('2d').getImageData(0, 0, w, h).data, x = out.getContext('2d'), o = x.createImageData(w, h), b = o.data, L = new Float32Array(w * h); let sum = 0;
+  for (let i = 0; i < w * h; i++) sum += L[i] = (a[i * 4] * .3 + a[i * 4 + 1] * .59 + a[i * 4 + 2] * .11) / 255; const gain = clamp(.52 / (sum / (w * h) + .02), .9, 3.2);
+  const N = new Float32Array(4096); for (let i = 0; i < 4096; i++) N[i] = Math.random(); const n = (u, v) => N[((u & 63) << 6) | (v & 63)];
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) {
+    const jx = clamp(i + Math.round((n(y >> 2, i >> 3) - .5) * 4), 1, w - 2), jy = clamp(y + Math.round((n(i >> 2, y >> 3) - .5) * 4), 1, h - 2), q = jy * w + jx, k = q * 4, e = Math.abs(L[q + 1] - L[q - 1]) + Math.abs(L[q + w] - L[q - w]);
+    const u = i + y, t = i - y, hatch = .5 + .5 * n(u >> 1, t >> 4) , grain = n(i * 7 + y * 3, y * 5 + i), al = clamp(hatch * .75 + grain * .45 + (e > .1 ? .2 : 0)); const m = (a[k] + a[k + 1] + a[k + 2]) / 3;
+    for (let c = 0; c < 3; c++) { let z = (m + (a[k + c] - m) * 1.5) * gain; z = Math.round(clamp(z / 255) * 5) / 5 * 235 + 14; if (e * gain > .22) z = z * .35 + [52, 30, 34][c] * .65; b[(y * w + i) * 4 + c] = 253 * (1 - al) + z * al; } b[(y * w + i) * 4 + 3] = 255;
+  }
+  x.putImageData(o, 0, 0);
+}
+// 紙からはみ出さず、赤ペンが文字にかぶらない大きさまで、字を小さくする
+function fitPaper() {
+  const p = $('hansei'), h = $('htext'), r = $('hred'), R = document.createRange(); p.classList.add('meas'); let best = 0;
+  for (let k = p.classList.contains('yo') ? 1.24 : p.classList.contains('p-e') ? 1 : 1.12; k > .65; k -= .03) {
+    p.style.setProperty('--k', k.toFixed(2)); if (h.scrollWidth > h.clientWidth + 1 || h.scrollHeight > h.clientHeight + 1) continue; if (!best) best = k;
+    R.selectNodeContents(h); const s = r.getBoundingClientRect(); if ([...R.getClientRects()].every(q => q.right < s.left - 1 || q.left > s.right + 1 || q.bottom < s.top - 1 || q.top > s.bottom + 1)) { best = k; break; } if (k < .77) break;
+  }
+  p.style.setProperty('--k', (best || .66).toFixed(2)); p.classList.remove('meas'); return best;
+}
 function result(kind) {
-  if (!G || G.done) return; G.done = 1; G.phase = 'result'; G.seq = null; $('hud').hidden = true; bubble(null); $('say').textContent = ''; const n = G.n, sc = Math.round(G.score), best = save.best[n] || 0, rec = sc > best && sc > 0; if (rec) save.best[n] = sc; save.plays++; store();
-  const c = G.got.length, fav = G.got.length ? G.got[G.got.length - 1 - (Math.random() * Math.min(5, G.got.length) | 0)] : null, day = kan(n) + '日目', d = D(), h = $('htext'); h.textContent = ''; const P = (t, cls) => { const p = document.createElement(cls === 'h' ? 'h3' : 'p'); if (cls && cls !== 'h') p.className = cls; p.textContent = t; h.append(p); };
-  const fv = fav ? SEC[fav[0]].title : null, fq = fav ? SEC[fav[0]].items[fav[1]].ochi.replace(/[？！。]+$/, '') : null; let red;
-  if (kind === 'seiza') { P('反省文', 'h'); P('二年三組', 'sig'); P(`ぼくは、修学旅行の${day}の${kclock(G.min).replace('夜の', '夜、')}に、${d.name}に見つかりました。原因は「${G.why}」ことです。`); P(c ? `そのときまでに、先生の秘密を${kan(c)}個${c > 1 ? 'も' : ''}聞いてしまいました。とても反省しています。` : 'まだ秘密を一つも聞いていません。とても残念です。まちがえました。反省しています。'); if (fq) P(`でも、「${fq}」という話だけは、一生わすれません。`); red = c ? pick(['反省が感じられない。書き直し', '字がきたない。書き直し', '最後の一行はいらない', '誰から聞いた。職員室に来なさい']) : '何をしていたんだ'; red += `　${d.call.replace('先生', '')}`; }
-  else if (kind === 'morning') { P('修学旅行の思い出', 'h'); P('二年三組', 'sig'); P(`${day}の夜は、とてもよく眠れました。`); P(c ? `先生の秘密を${kan(c)}個${c > 1 ? 'も' : ''}知っていますが、夢で見ただけです。` : '本当に、何も話していません。'); if (fq) P(`「${fq}」という夢が、とくに心に残りました。`); P('見回り、おつかれさまでした。'); red = pick(['目の下が黒いぞ　岩田', 'バスで寝るなよ　岩田', 'たいへんよくできました']); }
-  else { P('修学旅行の思い出', 'h'); P('二年三組', 'sig'); P(`${day}の夜は、${kclock(G.min).replace('夜の', '夜、')}に、寝たふりをしていたら、本当に寝てしまいました。`); P(c ? `秘密の話は${kan(c)}個で終わりました。続きが気になって、朝ごはんが食べられません。` : 'とても健康的でした。'); red = pick(['えらい！　春日', 'よく寝ました　春日']); }
-  $('hred').textContent = red; $('rhead').textContent = { seiza: `${G.N.name}の夜　${clockName(G.min)}に正座`, morning: `${G.N.name}の夜　朝まで生きのびた！`, sleep: `${G.N.name}の夜　寝落ち` }[kind]; $('rscore').firstChild.textContent = sc.toLocaleString('ja-JP'); $('rscore').lastChild.textContent = rec ? '最高記録！' : '';
-  const dl = $('rdl'); dl.textContent = ''; for (const [a, b] of [['聞いた秘密', `${c}個（ぜんぶで ${nHeard()}/${TOTAL}）`], ['やりすごした', `${G.safe}回`], ...(kind === 'seiza' ? [['見つかった理由', G.why], ['怒った人', d.name]] : []), ['最高記録', (save.best[n] || 0).toLocaleString('ja-JP') + '点']]) { const x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = a; y.textContent = b; dl.append(x, y); }
+  if (!G || G.done) return; G.done = 1; G.phase = 'result'; G.seq = null; $('hud').hidden = true; bubble(null); $('say').textContent = ''; const n = G.n, sc = Math.round(G.score), best = save.best[n] || 0, rec = sc > best && sc > 0; if (rec) save.best[n] = sc; save.plays++; if (kind === 'seiza') save.fails = (save.fails || 0) + 1; store();
+  const c = G.got.length, d = D(), doc = pickDoc(kind), fq = writeDoc(doc, kind);
+  $('rhead').textContent = { seiza: `${G.N.name}の夜　${clockName(G.min)}に正座`, morning: `${G.N.name}の夜　朝まで生きのびた！`, sleep: `${G.N.name}の夜　寝落ち` }[kind]; $('rscore').firstChild.textContent = sc.toLocaleString('ja-JP'); $('rscore').lastChild.textContent = rec ? '最高記録！' : '';
+  const dl = $('rdl'); dl.textContent = ''; for (const [a, b] of [['聞いた秘密', `${c}個（ぜんぶで ${nHeard()}/${TOTAL}）`], ['やりすごした', `${G.safe}回`], ...(kind === 'seiza' ? [['見つかった理由', G.why], ['怒った人', d.name]] : []), ['最高記録', (save.best[n] || 0).toLocaleString('ja-JP') + '点'], ['出た日記', `${save.dia.seen.length}/${DI.docs.length}種類`]]) { const x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = a; y.textContent = b; dl.append(x, y); }
   const nw = $('rnew'); nw.textContent = ''; nw.hidden = !c; for (const [s, i] of G.got.slice(-12).reverse()) { const p = document.createElement('p'); p.textContent = SEC[s].items[i].furi + '、' + SEC[s].items[i].ochi; nw.append(p); }
-  const line = { seiza: `${G.N.name}の夜、秘密を${c}個聞いて、${clockName(G.min)}に正座。\n敗因：${G.why}`, morning: `${G.N.name}の夜、秘密を${c}個聞いて、朝まで生きのびた。`, sleep: `${G.N.name}の夜、秘密を${c}個聞いたところで、本当に寝た。` }[kind]; G.share = `${line}\n${sc.toLocaleString('ja-JP')}点${fq ? `\n\n今夜の秘密「${fq}」` : ''}\n\n#先生もう寝てます`; $('rpost').href = 'https://x.com/intent/post?text=' + encodeURIComponent(G.share + (SHARE_URL ? '\n' + SHARE_URL : '')); $('rnext').hidden = !(kind === 'morning' && n < 3); $('rcopy').textContent = '結果をコピー'; $('result').hidden = false; $('result').scrollTop = 0; A.play('page', { vol: .7 }); A.play('stamp', { vol: .8, at: 1.05 }); refresh();
+  const line = { seiza: `${G.N.name}の夜、秘密を${c}個聞いて、${clockName(G.min)}に正座。\n敗因：${G.why}`, morning: `${G.N.name}の夜、秘密を${c}個聞いて、朝まで生きのびた。`, sleep: `${G.N.name}の夜、秘密を${c}個聞いたところで、本当に寝た。` }[kind]; G.share = `${line}\n${sc.toLocaleString('ja-JP')}点${fq ? `\n\n今夜の秘密「${fq}」` : ''}\n\n#先生もう寝てます`; $('rpost').href = 'https://x.com/intent/post?text=' + encodeURIComponent(G.share + (SHARE_URL ? '\n' + SHARE_URL : '')); $('rnext').hidden = !(kind === 'morning' && n < 3); $('rcopy').textContent = '結果をコピー'; $('result').hidden = false; $('result').scrollTop = 0; fitPaper(); A.play('page', { vol: .7 }); A.play('stamp', { vol: .8, at: 1.05 }); refresh();
 }
 
 /* ---------- 始める・もどる ---------- */
@@ -254,10 +300,10 @@ $('mhow').onclick = () => { howNext = 0; $('how').hidden = false; }; $('how').qu
 $('ragain').onclick = () => start(G.n); $('rnext').onclick = () => start(G.n + 1); $('rtitle').onclick = toTitle; $('rcopy').onclick = async () => { try { await navigator.clipboard.writeText(G.share + (SHARE_URL ? '\n' + SHARE_URL : '')); $('rcopy').textContent = 'コピーしました'; } catch (e) { $('rcopy').textContent = 'コピーできませんでした'; } };
 const opt = (id, k, def, f) => { const e = $(id), v = save.opt[k] ?? def; e.checked = v; f(v); e.onchange = () => { save.opt[k] = e.checked; store(); f(e.checked); }; };
 opt('osnd', 'snd', true, v => A.setOn(v)); opt('ovoi', 'voi', true, v => S.voiceOn = v); opt('oshk', 'shk', !matchMedia('(prefers-reduced-motion:reduce)').matches, v => { W.noShake = !v; document.body.classList.toggle('still', !v); }); opt('olow', 'low', false, v => { W.lowq = v; if (W.r) { W.r.shadowMap.enabled = !v; W.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); M.resize(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G && G.phase === 'play' && !paused) pauseGame(); else A.suspend(); } else if (!paused) { A.resume(); last = 0; } }); addEventListener('resize', () => { if (W.r) M.resize(); fxSize(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G && G.phase === 'play' && !paused) pauseGame(); else A.suspend(); } else if (!paused) { A.resume(); last = 0; } }); addEventListener('resize', () => { if (!$('result').hidden) fitPaper(); if (W.r) M.resize(); fxSize(); });
 
 /* ---------- ループ ---------- */
 let last = 0, slow = 0, stage = 0; function loop(now) { requestAnimationFrame(loop); if (paused) { last = 0; return; } const raw = last ? (now - last) / 1000 : .016; last = now; const dt = Math.min(.05, raw); advance(dt); if (W.t > 6 && stage < 2 && save.opt.low === undefined && !document.hidden) { slow = raw > .042 ? slow + 1 : Math.max(0, slow - .5); if (slow > 50) { slow = 0; if (++stage === 1) { W.lowq = true; M.resize(); } else { W.r.shadowMap.enabled = false; W.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); } } } }
 function advance(dt) { frame(dt); if (W.noShake) W.shake = 0; M.tick(dt); drawFx(dt); }
 $('ga').hidden = !window.gtag; fxSize(); $('title').classList.add('loading'); refresh();
-(async () => { try { await Promise.all(['YuseiS', 'ReggaeS', 'YomogiS', 'AntiqueS', 'GothicS'].map(f => document.fonts.load(`20px ${f}`, 'あ消先').catch(() => 0))); await M.init($('gl'), p => { $('loadbar').style.width = p * 100 + '%'; }); if (W.lowq) W.r.shadowMap.enabled = false; toTitle(); $('load').hidden = true; $('title').classList.remove('loading'); window.__g = { get G() { return G; }, W, M, A, input, start, advance, caught, morning, asleep, doLamp, doFuton, doEye, doWake, doTempt, doHold, save, book, toTitle, visitWith: f => { G.visit = f; G.wait = 0; }, IN, OUT, open, hall, closet, fifth, moke, neighbor, finish, setIn, setWho: w => G.who = w, hidden }; if (!window.__manual) requestAnimationFrame(loop); document.title = '先生、もう寝てます'; window.__ready = 1; } catch (e) { console.error(e); $('loadtx').textContent = '3Dの表示を始められませんでした。別のブラウザで開いてみてください。'; } })();
+(async () => { try { await Promise.all(['YuseiS', 'ReggaeS', 'YomogiS', 'AntiqueS', 'GothicS'].map(f => document.fonts.load(`20px ${f}`, 'あ消先').catch(() => 0))); await M.init($('gl'), p => { $('loadbar').style.width = p * 100 + '%'; }); if (W.lowq) W.r.shadowMap.enabled = false; toTitle(); $('load').hidden = true; $('title').classList.remove('loading'); window.__g = { get G() { return G; }, W, M, A, input, start, advance, caught, morning, asleep, doLamp, doFuton, doEye, doWake, doTempt, doHold, save, writeDoc, fitPaper, result, book, toTitle, visitWith: f => { G.visit = f; G.wait = 0; }, IN, OUT, open, hall, closet, fifth, moke, neighbor, finish, setIn, setWho: w => G.who = w, hidden }; if (!window.__manual) requestAnimationFrame(loop); document.title = '先生、もう寝てます'; window.__ready = 1; } catch (e) { console.error(e); $('loadtx').textContent = '3Dの表示を始められませんでした。別のブラウザで開いてみてください。'; } })();
