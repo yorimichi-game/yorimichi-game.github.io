@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- アクセス計測（Googleタグマネージャー）。更新するときに消さない -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTRQRHVG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>深淵ノ七日間</title>
+<meta name="description" content="島、山の集落、都市。30の職業から一人を選び、閉ざされた土地で7日間を生き延びるドット絵のホラー。潜むものは周回ごとに変わり、噂や資料から正体を推理して、脱出・撃破・封印をめざします。スマホでもパソコンでも、インストールなしで遊べます。">
+<link rel="canonical" href="https://yorimichi-game.github.io/abyss/">
+<meta property="og:title" content="深淵ノ七日間">
+<meta property="og:description" content="島、山の集落、都市。30の職業から一人を選び、閉ざされた土地で7日間を生き延びるドット絵のホラー。潜むものは周回ごとに変わり、噂や資料から正体を推理して、脱出・撃破・封印をめざします。スマホでもパソコンでも、インストールなしで遊べます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yorimichi-game.github.io/abyss/">
+<meta property="og:image" content="https://yorimichi-game.github.io/abyss/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1416;--ink:#e8e4d7;--mute:#9db0ac;--red:#d04a40;--rim:#c9c2ad;--line:#22383b;--btn:#132629;--edge:#3b5356}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:920px;margin:0 auto}
+.hero{background:linear-gradient(180deg,#14343a,#0a1416);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem);padding-bottom:14px}
+h1{font:400 clamp(32px,6vw,48px)/1.05 "DotGothic16",monospace;margin:0 0 10px}
+.hero p{margin:0;color:var(--mute);max-width:62ch}
+.game{padding-top:6px}
+.frame{position:relative;container-type:inline-size;border:3px solid #33494c;border-radius:8px;background:#000;overflow:hidden;box-shadow:0 0 0 1px #000,0 18px 40px rgba(0,0,0,.55)}
+#cv{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none}
+.ui{font-family:"DotGothic16",monospace;font-size:clamp(12px,2.4cqi,17px);line-height:1.5}
+#fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .7s;pointer-events:none}
+#fade.on{opacity:1}
+#fade.quick{opacity:.6;transition:none}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:.35em .7em .9em;background:linear-gradient(rgba(0,0,0,.7),transparent);pointer-events:none;text-shadow:0 1px 0 #000}
+#hP{flex:1;text-align:center;color:#cfe3de}
+#hS.low{color:#ff7a6e}
+#toast{position:absolute;right:.7em;top:2.3em;padding:.15em .6em;background:rgba(10,20,22,.92);border:1px solid var(--rim);opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
+#msg{position:absolute;left:2.5%;right:2.5%;bottom:3.5%;min-height:30%;max-height:70%;overflow:auto;background:rgba(7,14,16,.95);border:2px solid var(--rim);border-radius:4px;padding:.6em .9em;box-shadow:0 0 0 2px #000;cursor:pointer}
+#mname{display:inline-block;margin:0 0 .25em;padding:0 .5em;background:#2a3f42;color:#fff}
+#mtext{margin:0;white-space:pre-wrap}
+#mch{display:grid;gap:.3em;margin-top:.5em}
+.ch{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--edge);text-align:left;padding:.3em .6em;min-height:36px;cursor:pointer}
+.ch.on,.ch:hover{background:#2a3f42;border-color:var(--rim)}
+.ch.on::before{content:"▶ "}
+.ov{position:absolute;inset:0;overflow:auto;background:rgba(5,10,12,.92);padding:1em 1.2em}
+#menu{z-index:3;background:rgba(6,12,14,.97)}
+.ov h2{font-size:1.7em;line-height:1.1;margin:0 0 .35em;font-weight:400}
+.ov h3{font-size:1.05em;font-weight:400;margin:.9em 0 .3em;color:#cfe3de}
+.ov h3.hd{color:var(--rim);margin-top:1.1em}
+.ov p{margin:0 0 .5em}
+.ov ul{margin:0;padding-left:1.2em}
+.ov li{margin:.15em 0}
+.mute{color:var(--mute)}
+.small{font-size:.88em}
+.ok{color:#f0e2a8;font-weight:400}
+.warn{color:#ff8a7e}
+.row{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:.6em 0}
+.jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin-top:.3em}
+@container (max-width:520px){.jobs{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.job{font:inherit;color:var(--ink);background:#13272a;border:1px solid var(--edge);padding:.5em .6em;text-align:left;cursor:pointer;min-height:44px}
+.job:hover,.job:focus-visible{border-color:var(--rim);background:#1b3438}
+.job b{display:block;font-weight:400;color:#fff}
+.job span{font-size:.85em;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.3em;margin:.4em 0 .6em}
+.stats span{border:1px solid var(--edge);padding:.15em .3em;text-align:center}
+.stats i{display:block;font-style:normal;font-size:.75em;color:var(--mute)}
+.stats em{display:block;font-style:normal;font-size:.85em}
+.stats.roll span,.derived span{transition:border-color .2s}
+.stats.roll b,.derived b{display:block;font-weight:400;font-size:1.35em;line-height:1.2;color:#fff}
+.stats.roll .spin b{color:var(--mute)}
+.stats .pop,.derived .pop{animation:pop .32s ease-out;border-color:var(--rim)}
+.stats .hi b{color:#f0e2a8}.stats .hi{border-color:#c9a94a}
+.stats .lo b{color:#ff8a7e}.stats .lo{border-color:#8a3a34}
+@keyframes pop{0%{transform:scale(1.6);background:#c9c2ad33}100%{transform:scale(1);background:transparent}}
+.derived{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em;margin:0 0 .6em;max-width:20em}
+.derived span{border:1px solid var(--edge);padding:.15em .3em;text-align:center}
+.derived i{display:block;font-style:normal;font-size:.75em;color:var(--mute)}
+.perks{margin:.2em 0 .5em!important}
+.sub2{color:var(--rim);margin:-.2em 0 .6em;font-size:.95em}
+.tiers{display:flex;flex-wrap:wrap;gap:.4em;margin:.4em 0 .8em}
+.tier{font:inherit;color:var(--ink);background:#13272a;border:1px solid var(--edge);padding:.45em .8em;cursor:pointer;min-height:44px}
+.tier.on{border-color:var(--rim);background:#1f3a3e;color:#fff}
+.scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:.55em}
+.sc{font:inherit;color:var(--ink);background:#13272a;border:1px solid var(--edge);padding:.6em .7em;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:.2em;min-height:44px}
+.sc:hover,.sc:focus-visible{border-color:var(--rim);background:#1b3438}
+.sc b{font-weight:400;color:#fff;font-size:1.1em}.sc b small{font-size:.7em;color:var(--mute);margin-left:.5em}
+.sc i{font-style:normal;color:var(--rim);font-size:.9em}.sc span{font-size:.85em;color:var(--mute)}.sc em{font-style:normal;font-size:.8em;color:var(--mute);margin-top:auto}
+.scd summary{cursor:pointer}
+.jcat{color:var(--rim)!important;margin:.8em 0 .1em!important;font-size:.95em!important}
+#pz{z-index:4;background:rgba(4,8,10,.95);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#pz[hidden]{display:none}
+.pt{font-size:1.15em;margin-bottom:.6em!important;white-space:pre-wrap}
+.slots{display:flex;gap:.35em;justify-content:center;margin:.2em 0 .7em}
+.slots span{min-width:2.2em;height:2.2em;line-height:2.1em;border:1px solid var(--rim);background:#0f1f22;font-size:1.1em}
+.pkeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.9em,1fr));gap:.35em;width:min(100%,22em)}
+.pkeys button,.clockset button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--edge);min-height:44px;cursor:pointer}
+.pkeys button:active,.clockset button:active{background:#244044}
+.clockset{display:flex;gap:1.6em;justify-content:center}
+.clockset div{display:grid;gap:.25em;justify-items:center}
+.clockset b{font-weight:400;font-size:2em;line-height:1}
+.clockset button{width:3.2em}
+.chips{display:flex;flex-wrap:wrap;gap:.35em;margin:.3em 0 .6em}
+.chips span{border:1px solid var(--edge);padding:0 .45em}
+.big{font:inherit;color:#0a1416;background:var(--rim);border:1px solid var(--rim);padding:.45em 1.2em;margin:.3em .5em .3em 0;cursor:pointer;min-height:44px}
+.big.alt{background:transparent;color:var(--ink)}
+.link{font:inherit;color:var(--rim);background:none;border:0;border-bottom:1px solid var(--rim);padding:0;cursor:pointer;min-height:24px;margin:.3em 1.2em .3em 0}
+details{margin-top:.6em;border-top:1px solid var(--line);padding-top:.4em}
+summary{cursor:pointer;color:var(--rim)}
+.tabs{display:flex;gap:.3em;overflow-x:auto;margin-bottom:.7em;padding-bottom:2px}
+.tab{flex:none;font:inherit;color:var(--mute);background:transparent;border:1px solid var(--edge);padding:.25em .7em;min-height:36px;cursor:pointer}
+.tab.on{color:#0a1416;background:var(--rim);border-color:var(--rim)}
+.inv{list-style:none;padding:0!important}
+.inv li{display:flex;justify-content:space-between;gap:.6em;align-items:center;border-bottom:1px solid var(--line);padding:.35em 0}
+.use{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--edge);padding:.2em .8em;min-height:36px;cursor:pointer;flex:none}
+.bar{height:8px;background:#1a2a2c;margin:-.2em 0 .5em}
+.bar i{display:block;height:100%}
+.goal{border-top:1px solid var(--line);padding-top:.2em;margin-top:.4em}
+.goal h3{margin-top:.4em}
+.ends{list-style:none;padding:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13em),1fr));gap:.3em .8em}
+.ends li{border-bottom:1px solid var(--line);padding:.2em 0}
+.tag{font-size:.8em;color:var(--mute);margin-left:.6em}
+#end .kind{color:#ff8a7e;margin:0}
+#end h2{font-size:2.1em}
+#end .etext{font-size:1.05em;max-width:40em}
+.pad{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px;user-select:none;-webkit-user-select:none}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px}
+.pad button{font:400 16px "DotGothic16",monospace;color:var(--ink);background:var(--btn);border:1px solid var(--edge);border-radius:8px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pad button:active{background:#244044}
+.acts{display:flex;gap:12px;align-items:center}
+#bA{width:72px;height:72px;border-radius:50%;background:#6e2622;border-color:#a8453c}
+#bN{height:48px;padding:0 14px;white-space:nowrap}
+.keys{color:var(--mute);font-size:14px;margin:12px 0 0}
+button:focus-visible{outline:2px solid var(--rim);outline-offset:2px}
+.sec{font:400 26px/1.2 "DotGothic16",monospace;margin:0 0 14px}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 32px;margin:0;padding:0;list-style:none}
+.tests li{border-top:1px solid var(--line);padding-top:10px}
+.tests b{display:block;font:400 18px/1.3 "DotGothic16",monospace;color:#fff;margin-bottom:4px}
+.tests span{color:var(--mute);font-size:15px}
+.foot{color:var(--mute);font-size:14px;padding-top:0}
+#scare{position:absolute;inset:0;z-index:7;background:#000;overflow:hidden}
+#sc,#cbg{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#scare.go #sc{animation:sc .28s cubic-bezier(.2,1.6,.4,1) both}
+#scare::after{content:"";position:absolute;inset:0;background:#c00;opacity:0;pointer-events:none}
+#scare.go::after{animation:fl .5s ease-out}
+#scare.out{opacity:0;transition:opacity .3s}
+@keyframes sc{0%{transform:scale(.25)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes fl{0%{opacity:.6}100%{opacity:0}}
+#frame.shk{animation:shk .45s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translate(-6px,4px)}40%{transform:translate(5px,-5px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,3px)}}
+#cine{position:absolute;inset:0;z-index:6;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#cine[hidden],#scare[hidden]{display:none}
+#ctext{position:relative;max-width:32em;margin:0 1.2em;padding:.7em 1em;font-size:1.08em;line-height:1.9;white-space:pre-wrap;color:#efe9e0;text-shadow:0 0 4px #000,0 0 10px #000;background:rgba(0,0,0,.4)}
+#cine[data-m=death] #ctext{color:#f2d8d2}
+#ctext:empty{display:none}
+#ctext.in{animation:cin .6s}
+@keyframes cin{from{opacity:0}to{opacity:1}}
+#cnext{position:absolute;right:1em;bottom:.8em;color:var(--rim);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.zk img{display:block;width:100%;max-width:260px;image-rendering:pixelated;margin:.4em 0;border:1px solid var(--edge)}
+/* 地図・設定 */
+.mapw{position:relative;max-width:560px;margin:.3em 0 .6em;border:1px solid var(--edge);line-height:0}
+#mmap{width:100%;height:auto;image-rendering:pixelated;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);min-width:1.5em;height:1.5em;padding:0 .2em;border-radius:.75em;background:rgba(10,20,22,.85);border:1px solid var(--rim);color:#fff;font-size:.72em;line-height:1.35em;text-align:center;pointer-events:none}
+.pin.on{background:#a8342a;border-color:#ffb0a0}
+.arn{position:absolute;transform:translate(-50%,-50%);font-size:.66em;line-height:1.2;color:#fff;opacity:.78;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
+.me{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#ff4a3a;box-shadow:0 0 0 2px #fff,0 0 10px #ff4a3a;animation:bl 1s steps(2) infinite}
+.mleg{list-style:none;padding:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10em),1fr));gap:.15em .8em;font-size:.92em}
+.mleg li{display:flex;gap:.45em;align-items:baseline}
+.mleg i{font-style:normal;min-width:1.6em;text-align:center;border:1px solid var(--edge);font-size:.85em}
+.mleg li.on{color:#ffb0a0}.mleg li.on i{border-color:#ffb0a0}
+.vol{display:flex;align-items:center;gap:.8em;max-width:26em;margin:.4em 0}
+.vol input{flex:1;accent-color:#c9c2ad;height:44px}
+.vol b{font-weight:400;min-width:2.4em;text-align:right}
+/* プレイ画面とボタンを1画面に収める */
+.game .wrap{max-width:min(920px,max(300px,calc((100svh - 220px)*10/7)))}
+.game{scroll-margin-top:0}
+@media (pointer:coarse),(max-width:700px){
+ .keys{display:none}
+ .hero p{font-size:15px}
+ .game{padding-top:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ .game .wrap{max-width:min(920px,max(280px,calc((100svh - 196px)*10/7)))}
+ .pad{margin-top:10px}
+ .dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}
+ #bA{width:70px;height:70px}
+}
+@media (pointer:coarse) and (orientation:portrait){.dpad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px)}#bA{width:78px;height:78px}#bN{height:52px}}
+@media (orientation:landscape) and (max-height:560px){
+ .game{padding-block:6px}
+ .game .wrap{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-height:calc(100svh - 12px)}
+ .frame{grid-column:2;grid-row:1;justify-self:center;width:min(100%,calc((100svh - 16px)*10/7))}
+ .pad{display:contents}
+ .dpad{grid-column:1;grid-row:1}
+ .acts{grid-column:3;grid-row:1;flex-direction:column-reverse;gap:14px}
+ .keys{display:none}
+}
+.ga{margin:.6em 0 0;font-size:12px;line-height:1.5;color:var(--mute)}.ga a{color:inherit}
+@media(prefers-reduced-motion:reduce){#fade,#toast{transition:none}.stats .pop,.derived .pop,#scare.go #sc,#frame.shk,#ctext.in,#cnext{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>深淵ノ七日間</h1>
+    <p>クトゥルフ神話を題材にした、ドット絵のサバイバルホラー。島・山の集落・都市から土地をえらび、30の職業から一人を選んで、閉ざされた土地で7日間を生き延びてください。どの舞台になるかは、着くまでわかりません。潜むものは周回ごとに変わり、噂や異変、残された謎から正体を推理して、生き残る方法を選びます。</p>
+  </div>
+</header>
+
+<main class="band game">
+  <div class="wrap">
+    <div class="frame ui" id="frame">
+      <canvas id="cv" aria-label="ゲーム画面：見下ろし型のマップ"></canvas>
+      <div id="fade"></div>
+      <div id="hud" hidden><span id="hT"></span><span id="hP"></span><span id="hS"></span></div>
+      <div id="toast">手帳に書き留めた</div>
+      <div id="msg" hidden><div id="mname"></div><p id="mtext"></p><div id="mch" hidden></div></div>
+      <div class="ov" id="title" hidden></div>
+      <div class="ov" id="end" hidden></div>
+      <div class="ov" id="menu" hidden></div>
+      <div class="ov" id="pz" hidden></div>
+      <div id="cine" hidden><canvas id="cbg" width="160" height="112"></canvas><p id="ctext"></p><span id="cnext" hidden>▼</span></div>
+      <div id="scare" hidden><canvas id="sc" width="160" height="112"></canvas></div>
+    </div>
+    <div class="pad">
+      <div class="dpad">
+        <span></span><button type="button" data-d="3" aria-label="上">▲</button><span></span>
+        <button type="button" data-d="1" aria-label="左">◀</button><span></span><button type="button" data-d="2" aria-label="右">▶</button>
+        <span></span><button type="button" data-d="0" aria-label="下">▼</button><span></span>
+      </div>
+      <div class="acts">
+        <button type="button" id="bN">メニュー</button>
+        <button type="button" id="bA" aria-label="話す・調べる">A</button>
+      </div>
+    </div>
+    <p class="keys">移動：矢印キー／WASD　話す・調べる：Z／Enter／Space　メニュー：X／Esc／C　（自動セーブは毎朝）</p>
+  </div>
+</main>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="sec">遊べること</h2>
+    <ul class="tests">
+      <li><b>三つの舞台</b><span>初級は島、中級は山の集落、上級は都市。えらべるのは土地の種類だけで、どの舞台になるかはランダム（まだ行っていない舞台が出やすい）。舞台ごとに、まったく別の物語と謎と結末があります。</span></li>
+      <li><b>舞台だけの物語</b><span>ダム湖に沈んだ村、閉山した銅山、存在しない感染症、黄色い芝居、四十九号棟……。資料と会話から、その土地の真相が見えてきます。</span></li>
+      <li><b>灰色の頁</b><span>どの舞台にも、灰色の背広の男・灰谷の手帳の切れ端が一枚ずつ隠れています。集めるほど、最後の舞台「霞ヶ丘」の結末が変わります。</span></li>
+      <li><b>周回ごとに変わる謎</b><span>暗証番号・時計・紋や印・オルガンの旋律などの答えは、周回のたびに変わります。手がかりは資料や住人の話に。</span></li>
+      <li><b>怪異図鑑と30の職業</b><span>潜むものは舞台の難しさごとに10体。七日間を過ごすと図鑑に登録されます。職業ごとに固有の能力と選択肢があります。</span></li>
+      <li><b>音と恐怖演出</b><span>夜の物音、追われると心音と追跡曲。捕まると、人に似ているのにどこかがおかしい顔が迫ります。音量と消音は、メニューの「設定」で変えられます。</span></li>
+    </ul>
+  </div>
+</section>
+<p class="band foot"><span class="wrap" style="display:block">グラフィックはすべてコードで描いた仮のドット絵です。メニューの「地図」で、舞台の全体図と現在地を確かめられます。遊んだ記録は、お使いのブラウザの中にだけ保存されます。遊ばれた回数などを、Googleアナリティクスで計測しています（<a href="https://yorimichi-game.github.io/#analytics" style="color:inherit">くわしく</a>）。<br><a href="https://yorimichi-game.github.io/" style="color:inherit">よりみち自作ゲーム部の部室へ</a></span></p>
+
+<script src="data.js?v=512c0804"></script>
+<script src="maps.js?v=3fd803c3"></script>
+<script src="scen.js?v=198cffcf"></script>
+<script src="boss2.js?v=b3ea4740"></script>
+<script src="boss3.js?v=626eb762"></script>
+<script src="sc_village.js?v=7838a277"></script>
+<script src="sc_city.js?v=f42ab6da"></script>
+<script src="sc_island.js?v=10f6035f"></script>
+<script src="faces.js?v=48159f57"></script>
+<script src="game.js?v=8086c5d7"></script>
+</body>
+</html>
