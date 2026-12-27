@@ -22,7 +22,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
-<link rel="stylesheet" href="style.css?v=1ff6fe1b">
+<link rel="stylesheet" href="style.css?v=37572236">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body>
@@ -52,7 +52,8 @@
     <button id="bsquint"><svg viewBox="0 0 24 24"><path d="M2 12c5-5 15-5 20 0-5 4-15 4-20 0z"/><circle cx="12" cy="12" r="2"/></svg><span>薄目</span><small>押しているあいだ</small></button>
     <button id="bwake"><span>起きる</span></button>
     <button id="btempt" hidden></button>
-    <button id="bhold" hidden><i id="laugh"></i><span>こらえる！</span><small>連打</small></button>
+    <button id="bhold" hidden><i id="laugh"></i><span id="hlabel">こらえる！</span><small>連打</small></button>
+    <button id="bmust" hidden><i id="mbar"></i><span id="mlabel"></span><small id="msmall"></small></button>
   </div>
 </div>
 
@@ -74,8 +75,10 @@
     <li>足音が聞こえたら、<b>電気 → 布団 → 目</b>の順に押します。3つそろわないと見つかります。</li>
     <li>目をつぶっているあいだは、音だけが頼りです。<b>薄目</b>で見られますが、長いとバレます。</li>
     <li>先生が本当に帰ったら<b>起きる</b>。寝たふりが長すぎると、本当に寝てしまいます。</li>
+    <li>先生は、いろんな手で起こしに来ます。<b>黄色</b>のボタンは、さそい。押したら負けです。<b class="gr">みどり</b>は、寝たふりの演技。急いで押します。<b class="rd">赤</b>は、連打でこらえます。</li>
   </ol>
   <div class="tips"><h3>見やぶるコツ</h3><p>本当に帰ったときは、となりの部屋の扉が開く音がします。</p><p>友だちは先生を名前で呼びます。ただ「先生」と言う声は、にせものです。</p><p>声が大きいほど、足音は聞こえにくくなります。</p></div>
+  <div class="tips night"><h3>明けない夜</h3><p>朝が来ない、終わりのない夜です。はじめはやさしく、時間がたつほど先生が手ごわくなります。天井や窓から来たり、布団ごとかつがれたりする、この夜だけの起こし方もあります。</p></div>
   <p class="keys">キーボード：<kbd>スペース</kbd>しゃべる／薄目　<kbd>1</kbd>電気　<kbd>2</kbd>布団　<kbd>3</kbd>目　<kbd>Enter</kbd>起きる　<kbd>Esc</kbd>休む</p>
   <button class="close">わかりました</button></div></section>
 
@@ -96,6 +99,6 @@
   <div class="row"><button id="ragain">もう一回</button><button id="rnext" hidden>次の夜へ</button><button id="rbook">秘密ノート</button><button id="rtitle">しおりへ</button></div>
   <div class="row"><a id="rpost" target="_blank" rel="noopener">Xに投稿</a><button id="rcopy">結果をコピー</button></div></div></div></section>
 
-<script src="js/secrets1.js?v=5635fccd"></script><script src="js/secrets2.js?v=cc762f34"></script><script src="js/secrets3.js?v=f0b07250"></script><script src="js/secrets4.js?v=ea3b3dc1"></script><script src="js/teachers.js?v=ff78ea17"></script><script src="js/diary.js?v=511b378a"></script>
-<script type="module" src="js/game.js?v=8f785f80"></script>
+<script src="js/secrets1.js?v=5635fccd"></script><script src="js/secrets2.js?v=cc762f34"></script><script src="js/secrets3.js?v=f0b07250"></script><script src="js/secrets4.js?v=ea3b3dc1"></script><script src="js/teachers.js?v=734bb77b"></script><script src="js/diary.js?v=dd82b512"></script>
+<script type="module" src="js/game.js?v=3eb25540"></script>
 </body></html>
